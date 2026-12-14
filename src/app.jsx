@@ -1,6 +1,6 @@
 import {
+  ActionIcon,
   Anchor,
-  Button,
   Container,
   darken,
   DEFAULT_THEME,
@@ -13,6 +13,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useDisclosure, useFetch } from "@mantine/hooks";
+import { PlusCircleIcon } from "@phosphor-icons/react";
 
 import AddMaterialModal from "./add-material-modal.jsx";
 
@@ -53,7 +54,13 @@ export default function App() {
         <Stack gap="xl">
           <Group justify="center">
             <Title>study progress</Title>
-            <Button onClick={open}>+</Button>
+            <ActionIcon
+              aria-label="add material"
+              onClick={open}
+              variant="transparent"
+            >
+              <PlusCircleIcon aria-hidden size="100%" weight="duotone" />
+            </ActionIcon>
           </Group>
           <Divider />
           <List>
