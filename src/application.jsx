@@ -1,11 +1,14 @@
 import {
   Anchor,
+  Button,
   DEFAULT_THEME,
   List,
   MantineProvider,
   Title,
 } from "@mantine/core";
-import { useFetch } from "@mantine/hooks";
+import { useDisclosure, useFetch } from "@mantine/hooks";
+
+import AddMaterialModal from "./add-material-modal.jsx";
 
 const theme = {
   autoContrast: true,
@@ -22,11 +25,13 @@ function formatMinutes(minutes) {
 }
 
 export default function Application() {
+  const [isModalOpened, { close, open }] = useDisclosure();
   const { data: materials } = useFetch("/api/materials");
 
   return (
     <MantineProvider forceColorScheme="light" theme={theme}>
       <Title>study progress</Title>
+      <Button onClick={open}>+</Button>
       <List>
         {materials?.map((material) => (
           <List.Item key={material.identifier}>
@@ -47,6 +52,7 @@ export default function Application() {
           </List.Item>
         ))}
       </List>
+      <AddMaterialModal isOpened={isModalOpened} onClose={close} />
     </MantineProvider>
   );
 }
