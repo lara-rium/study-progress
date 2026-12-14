@@ -32,11 +32,11 @@ export default function AddMaterialModal({ isOpened, onClose }) {
     },
   });
 
-  const handleSubmit = async ({
+  async function handleSubmit({
     durationHours,
     durationMinutes,
     ...otherFields
-  }) => {
+  }) {
     await fetch("/api/materials", {
       body: JSON.stringify({
         ...otherFields,
@@ -48,7 +48,7 @@ export default function AddMaterialModal({ isOpened, onClose }) {
 
     form.reset();
     onClose();
-  };
+  }
 
   return (
     <Modal onClose={onClose} opened={isOpened} title="add material">

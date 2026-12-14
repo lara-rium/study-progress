@@ -1,4 +1,17 @@
 {
+  "name": "study-progress",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "deploy": "vite build && cf deploy",
+    "dev": "vite",
+    "format": "prettier --write .",
+    "lint": "eslint .",
+    "migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
+    "migrate:remote": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000",
+    "preview": "vite preview"
+  },
   "dependencies": {
     "@mantine/core": "^9.9.1",
     "@mantine/form": "^9.9.1",
@@ -27,16 +40,13 @@
     "prettier": "3.10.3",
     "vite": "^8.4.3"
   },
-  "name": "study-progress",
-  "scripts": {
-    "build": "vite build",
-    "deploy": "vite build && cf deploy",
-    "dev": "vite",
-    "format": "prettier --write .",
-    "lint": "eslint .",
-    "migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
-    "migrate:remote": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000",
-    "preview": "vite preview"
+  "engines": {
+    "node": ">=24"
   },
-  "type": "module"
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": "11.19.1"
+    }
+  }
 }

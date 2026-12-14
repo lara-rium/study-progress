@@ -20,11 +20,7 @@ const theme = {
   white: DEFAULT_THEME.colors.violet[0],
 };
 
-function formatMinutes(minutes) {
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-}
-
-export default function Application() {
+export default function App() {
   const [isModalOpened, { close, open }] = useDisclosure();
   const { data: materials } = useFetch("/api/materials");
 
@@ -55,4 +51,8 @@ export default function Application() {
       <AddMaterialModal isOpened={isModalOpened} onClose={close} />
     </MantineProvider>
   );
+}
+
+function formatMinutes(minutes) {
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
