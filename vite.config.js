@@ -2,5 +2,5 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-// eslint-disable-next-line perfectionist/sort-arrays -- Vite plugin order is semantic.
+// eslint-disable-next-line perfectionist/sort-arrays
 export default defineConfig({ plugins: [react(), cloudflare()] });

@@ -30,7 +30,7 @@ function enableAllRules(pluginName, plugin, customRules = {}) {
   };
 }
 
-/* eslint-disable perfectionist/sort-arrays -- Flat config layer order and ESLint rule option tuples are semantic. */
+/* eslint-disable perfectionist/sort-arrays */
 export default defineConfig([
   globalIgnores([
     ".agents",

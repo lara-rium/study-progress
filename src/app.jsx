@@ -1,7 +1,9 @@
 import {
   Anchor,
   Button,
+  darken,
   DEFAULT_THEME,
+  lighten,
   List,
   MantineProvider,
   Title,
@@ -10,14 +12,23 @@ import { useDisclosure, useFetch } from "@mantine/hooks";
 
 import AddMaterialModal from "./add-material-modal.jsx";
 
+const grayBase = darken(DEFAULT_THEME.colors.violet[9], 0.35);
+
+/* eslint-disable perfectionist/sort-arrays */
+const grayColors = [
+  0.94, 0.88, 0.81, 0.72, 0.62, 0.5, 0.38, 0.24, 0.12, 0.04,
+].map((amount) => lighten(grayBase, amount));
+/* eslint-enable perfectionist/sort-arrays */
+
 const theme = {
   autoContrast: true,
-  black: DEFAULT_THEME.colors.violet[9],
+  black: darken(grayColors.at(-1), 0.5),
+  colors: { gray: grayColors },
   cursorType: "pointer",
   defaultRadius: "lg",
   primaryColor: "violet",
   respectReducedMotion: true,
-  white: DEFAULT_THEME.colors.violet[0],
+  white: lighten(grayColors[0], 0.5),
 };
 
 export default function App() {
