@@ -1,2 +1,4 @@
+.agents
 .cloudflare
+dist
 package-lock.json

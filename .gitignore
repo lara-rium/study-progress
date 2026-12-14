@@ -1,3 +1,5 @@
+.agents
 .cloudflare
 .idea
+dist
 node_modules

@@ -34,7 +34,7 @@ function enableAllPresetRules(preset, customRules = {}) {
 }
 
 export default defineConfig([
-  globalIgnores([".cloudflare", ".idea", "package-lock.json"]),
+  globalIgnores([".agents", ".cloudflare", ".idea", "dist", "package-lock.json"]),
   {
     linterOptions: {
       reportUnusedDisableDirectives: "warn",
