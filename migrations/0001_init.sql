@@ -1,4 +1,4 @@
-create table if not exists entries (
+create table if not exists materials (
   identifier integer primary key autoincrement,
   course_name text not null,
   course_week integer not null,
