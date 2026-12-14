@@ -1,11 +1,15 @@
 import {
   Anchor,
   Button,
+  Container,
   darken,
   DEFAULT_THEME,
+  Divider,
+  Group,
   lighten,
   List,
   MantineProvider,
+  Stack,
   Title,
 } from "@mantine/core";
 import { useDisclosure, useFetch } from "@mantine/hooks";
@@ -45,28 +49,35 @@ export default function App() {
 
   return (
     <MantineProvider forceColorScheme="light" theme={theme}>
-      <Title>study progress</Title>
-      <Button onClick={open}>+</Button>
-      <List>
-        {materials?.map((material) => (
-          <List.Item key={material.identifier}>
-            {material.course_name} · week {material.course_week} ·{" "}
-            {material.material_link ? (
-              <Anchor
-                href={material.material_link}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {material.material_name}
-              </Anchor>
-            ) : (
-              material.material_name
-            )}{" "}
-            · {formatMinutes(material.done_minutes)}/
-            {formatMinutes(material.duration_minutes)}
-          </List.Item>
-        ))}
-      </List>
+      <Container py="xl">
+        <Stack gap="xl">
+          <Group justify="center">
+            <Title>study progress</Title>
+            <Button onClick={open}>+</Button>
+          </Group>
+          <Divider />
+          <List>
+            {materials?.map((material) => (
+              <List.Item key={material.identifier}>
+                {material.course_name} · week {material.course_week} ·{" "}
+                {material.material_link ? (
+                  <Anchor
+                    href={material.material_link}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    {material.material_name}
+                  </Anchor>
+                ) : (
+                  material.material_name
+                )}{" "}
+                · {formatMinutes(material.done_minutes)}/
+                {formatMinutes(material.duration_minutes)}
+              </List.Item>
+            ))}
+          </List>
+        </Stack>
+      </Container>
       <AddMaterialModal isOpened={isModalOpened} onClose={close} />
     </MantineProvider>
   );
