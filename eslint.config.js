@@ -67,6 +67,7 @@ export default defineConfig([
       }),
       ...enableAllRules("react-hooks", reactHooks),
       ...enableAllRules("sonarjs", sonarjs),
+      "no-magic-numbers": "off",
     },
   },
   {
