@@ -26,8 +26,16 @@ const theme = {
   colors: { gray: grayColors },
   cursorType: "pointer",
   defaultRadius: "lg",
+  fontFamily: `'Cabin Variable', ${DEFAULT_THEME.fontFamily}`,
   primaryColor: "violet",
   respectReducedMotion: true,
+  shadows: {
+    lg: "0 1px 2px 0 rgba(0, 0, 0, 0.09), 0 2.4px 12px 0 rgba(0, 0, 0, 0.18)",
+    md: "0 1px 2px 0 rgba(0, 0, 0, 0.09), 0 1.2px 6px 0 rgba(0, 0, 0, 0.18)",
+    sm: "0 1px 2px 0 rgba(0, 0, 0, 0.09), 0 0.6px 3px 0 rgba(0, 0, 0, 0.18)",
+    xl: "0 1px 3px 0 rgba(0, 0, 0, 0.09), 0 4px 20px 0 rgba(0, 0, 0, 0.18)",
+    xs: "0 1px 2px 0 rgba(0, 0, 0, 0.09), 0 0.3px 1.5px 0 rgba(0, 0, 0, 0.18)",
+  },
   white: lighten(grayColors[0], 0.5),
 };
 
