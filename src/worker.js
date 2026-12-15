@@ -4,7 +4,7 @@ export default {
 
     if (pathname === "/api/materials" && request.method === "GET") {
       const { results } = await environment.DATABASE.prepare(
-        "select * from materials",
+        "select * from materials order by course_name collate nocase, course_week, material_index, material_name collate nocase",
       ).all();
 
       return Response.json(results);
