@@ -36,6 +36,7 @@ export default defineConfig([
     ".agents",
     ".cloudflare",
     ".idea",
+    "_variants",
     "dist",
     "package-lock.json",
   ]),

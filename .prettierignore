@@ -1,4 +1,5 @@
 .agents
 .cloudflare
+_variants
 dist
 package-lock.json

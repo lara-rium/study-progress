@@ -1,3 +1,7 @@
+- If working in a git worktree (`.git` is a file pointing to
+  `<main-repo>/.git/worktrees/<name>`), symlink `.cloudflare/state` to
+  `<main-repo>/.cloudflare/state` before starting the dev server so all
+  worktrees share one local database.
 - On your first turn, start the dev server (`npm run dev`) as a daemon and tell
   the user the local URL and port so both of you can check changes.
 - At the end of each turn after editing files, run `npm run format` and

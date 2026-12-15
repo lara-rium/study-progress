@@ -1,5 +1,6 @@
 .agents
 .cloudflare
 .idea
+_variants
 dist
 node_modules

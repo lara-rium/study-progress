@@ -1,18 +1,25 @@
 import {
   Anchor,
   Button,
+  Chip,
+  Combobox,
+  ComboboxPopover,
   Container,
   darken,
   DEFAULT_THEME,
   Divider,
+  Group,
   lighten,
   List,
   MantineProvider,
   Stack,
+  Switch,
+  Text,
   Title,
 } from "@mantine/core";
 import { useDisclosure, useFetch } from "@mantine/hooks";
 import { PlusIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 
 import AddMaterialModal from "./add-material-modal.jsx";
 
@@ -46,6 +53,25 @@ const theme = {
 export default function App() {
   const [isModalOpened, { close, open }] = useDisclosure();
   const { data: materials } = useFetch("/api/materials");
+  const [onlyListenable, { toggle: toggleListenable }] = useDisclosure();
+  const [onlyRequired, { toggle: toggleRequired }] = useDisclosure();
+  const [selectedCourses, setSelectedCourses] = useState([]);
+  const [selectedWeeks, setSelectedWeeks] = useState([]);
+
+  const courseNames = [
+    ...new Set(materials?.map((material) => material.course_name)),
+  ];
+  const courseWeeks = [
+    ...new Set(materials?.map((material) => String(material.course_week))),
+  ];
+  const filteredMaterials = materials?.filter((material) =>
+    matchesFilters(material, {
+      onlyListenable,
+      onlyRequired,
+      selectedCourses,
+      selectedWeeks,
+    }),
+  );
 
   return (
     <MantineProvider forceColorScheme="light" theme={theme}>
@@ -53,8 +79,53 @@ export default function App() {
         <Stack gap="xl">
           <Title ta="center">study progress</Title>
           <Divider />
+          <Stack gap="sm">
+            <Group justify="space-between">
+              <ComboboxPopover
+                data={courseNames}
+                multiple
+                onChange={setSelectedCourses}
+                value={selectedCourses}
+              >
+                <ComboboxPopover.Target>
+                  <Button
+                    color={selectedCourses.length > 0 ? "violet" : "gray.1"}
+                    rightSection={<Combobox.Chevron color="currentColor" />}
+                  >
+                    courses
+                  </Button>
+                </ComboboxPopover.Target>
+              </ComboboxPopover>
+              <Group>
+                <Switch
+                  checked={onlyRequired}
+                  label="required"
+                  onChange={toggleRequired}
+                />
+                <Switch
+                  checked={onlyListenable}
+                  label="listenable"
+                  onChange={toggleListenable}
+                />
+              </Group>
+            </Group>
+            <Group gap="xs">
+              <Text>week</Text>
+              <Chip.Group
+                multiple
+                onChange={setSelectedWeeks}
+                value={selectedWeeks}
+              >
+                {courseWeeks.map((courseWeek) => (
+                  <Chip key={courseWeek} value={courseWeek}>
+                    {courseWeek}
+                  </Chip>
+                ))}
+              </Chip.Group>
+            </Group>
+          </Stack>
           <List>
-            {materials?.map((material) => (
+            {filteredMaterials?.map((material) => (
               <List.Item key={material.identifier}>
                 {material.course_name} · week {material.course_week} ·{" "}
                 {material.material_link ? (
@@ -90,4 +161,33 @@ export default function App() {
 
 function formatMinutes(minutes) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
+function matchesFilters(
+  material,
+  { onlyListenable, onlyRequired, selectedCourses, selectedWeeks },
+) {
+  if (
+    selectedCourses.length > 0 &&
+    !selectedCourses.includes(material.course_name)
+  ) {
+    return false;
+  }
+
+  if (
+    selectedWeeks.length > 0 &&
+    !selectedWeeks.includes(String(material.course_week))
+  ) {
+    return false;
+  }
+
+  if (onlyRequired && material.is_optional) {
+    return false;
+  }
+
+  if (onlyListenable && !material.is_listenable) {
+    return false;
+  }
+
+  return true;
 }
