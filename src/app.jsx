@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  AppShell,
   Badge,
   Box,
   Button,
@@ -15,6 +16,7 @@ import {
   lighten,
   MantineProvider,
   Paper,
+  Progress,
   Stack,
   Switch,
   Text,
@@ -74,6 +76,7 @@ const theme = {
   white: lighten(grayColors[0], 0.5),
 };
 
+// eslint-disable-next-line max-statements
 export default function App() {
   const [isModalOpened, { close, open }] = useDisclosure();
   const { data: materials } = useFetch("/api/materials");
@@ -96,113 +99,135 @@ export default function App() {
       selectedWeeks,
     }),
   );
+  const { doneMinutes, progress, remainingMinutes, totalMinutes } =
+    calculateProgress(filteredMaterials);
 
   return (
     <MantineProvider forceColorScheme="light" theme={theme}>
-      <Container py="xl">
-        <Stack gap="xl">
-          <Title ta="center">study progress</Title>
-          <Divider />
-          <Stack gap="sm">
-            <Group justify="space-between">
-              <ComboboxPopover
-                data={courseNames}
-                multiple
-                onChange={setSelectedCourses}
-                value={selectedCourses}
-              >
-                <ComboboxPopover.Target>
-                  <Button
-                    color={selectedCourses.length > 0 ? "violet" : "gray.1"}
-                    rightSection={<Combobox.Chevron color="currentColor" />}
+      <AppShell footer={{ height: 76 }}>
+        <AppShell.Main>
+          <Container py="xl">
+            <Stack gap="xl">
+              <Title ta="center">study progress</Title>
+              <Divider />
+              <Stack gap="sm">
+                <Group justify="space-between">
+                  <ComboboxPopover
+                    data={courseNames}
+                    multiple
+                    onChange={setSelectedCourses}
+                    value={selectedCourses}
                   >
-                    courses
-                  </Button>
-                </ComboboxPopover.Target>
-              </ComboboxPopover>
-              <Group>
-                <Switch
-                  checked={onlyRequired}
-                  label="required"
-                  onChange={toggleRequired}
-                />
-                <Switch
-                  checked={onlyListenable}
-                  label="listenable"
-                  onChange={toggleListenable}
-                />
-              </Group>
-            </Group>
-            <Group gap="xs">
-              <Text>week</Text>
-              <Chip.Group
-                multiple
-                onChange={setSelectedWeeks}
-                value={selectedWeeks}
-              >
-                {courseWeeks.map((courseWeek) => (
-                  <Chip key={courseWeek} value={courseWeek}>
-                    {courseWeek}
-                  </Chip>
-                ))}
-              </Chip.Group>
-            </Group>
-          </Stack>
-          <Stack>
-            {filteredMaterials?.map((material) => (
-              <Paper key={material.identifier} p="md" shadow="sm">
-                <Group>
-                  <Badge variant="outline">
-                    {material.course_name} {material.course_week}.
-                    {material.material_index}
-                  </Badge>
-                  <Text>{material.material_name}</Text>
-                  <Group gap="xs" ml="auto">
-                    {Boolean(material.is_optional) && (
-                      <Badge variant="transparent">optional</Badge>
-                    )}
-                    {Boolean(material.is_listenable) && (
-                      <Badge variant="transparent">listenable</Badge>
-                    )}
-                    <Badge pos="relative" variant="outline">
-                      <Box aria-hidden component="span" opacity={0}>
-                        00:00 of 00:00
-                      </Box>
-                      <Center component="span" inset={0} pos="absolute">
-                        {formatMinutes(material.done_minutes)} of{" "}
-                        {formatMinutes(material.duration_minutes)}
-                      </Center>
-                    </Badge>
-                    <ActionIcon
-                      aria-label={`open ${material.material_name}`}
-                      radius="xl"
-                      variant="outline"
-                      {...(material.material_link
-                        ? {
-                            component: "a",
-                            href: material.material_link,
-                            rel: "noreferrer",
-                            target: "_blank",
-                          }
-                        : { disabled: true })}
-                    >
-                      <LinkSimpleIcon aria-hidden />
-                    </ActionIcon>
+                    <ComboboxPopover.Target>
+                      <Button
+                        color={selectedCourses.length > 0 ? "violet" : "gray.1"}
+                        rightSection={<Combobox.Chevron color="currentColor" />}
+                      >
+                        courses
+                      </Button>
+                    </ComboboxPopover.Target>
+                  </ComboboxPopover>
+                  <Group>
+                    <Switch
+                      checked={onlyRequired}
+                      label="required"
+                      onChange={toggleRequired}
+                    />
+                    <Switch
+                      checked={onlyListenable}
+                      label="listenable"
+                      onChange={toggleListenable}
+                    />
                   </Group>
                 </Group>
-              </Paper>
-            ))}
-          </Stack>
-          <Button
-            leftSection={<PlusIcon aria-hidden size="1.25em" weight="bold" />}
-            onClick={open}
-            variant="light"
-            w="fit-content"
-          >
-            add material
-          </Button>
-        </Stack>
-      </Container>
+                <Group gap="xs">
+                  <Text>week</Text>
+                  <Chip.Group
+                    multiple
+                    onChange={setSelectedWeeks}
+                    value={selectedWeeks}
+                  >
+                    {courseWeeks.map((courseWeek) => (
+                      <Chip key={courseWeek} value={courseWeek}>
+                        {courseWeek}
+                      </Chip>
+                    ))}
+                  </Chip.Group>
+                </Group>
+              </Stack>
+              <Stack>
+                {filteredMaterials?.map((material) => (
+                  <Paper key={material.identifier} p="md" shadow="sm">
+                    <Group>
+                      <Badge variant="outline">
+                        {material.course_name} {material.course_week}.
+                        {material.material_index}
+                      </Badge>
+                      <Text>{material.material_name}</Text>
+                      <Group gap="xs" ml="auto">
+                        {Boolean(material.is_optional) && (
+                          <Badge variant="transparent">optional</Badge>
+                        )}
+                        {Boolean(material.is_listenable) && (
+                          <Badge variant="transparent">listenable</Badge>
+                        )}
+                        <Badge pos="relative" variant="outline">
+                          <Box aria-hidden component="span" opacity={0}>
+                            00:00 of 00:00
+                          </Box>
+                          <Center component="span" inset={0} pos="absolute">
+                            {formatMinutes(material.done_minutes)} of{" "}
+                            {formatMinutes(material.duration_minutes)}
+                          </Center>
+                        </Badge>
+                        <ActionIcon
+                          aria-label={`open ${material.material_name}`}
+                          radius="xl"
+                          variant="outline"
+                          {...(material.material_link
+                            ? {
+                                component: "a",
+                                href: material.material_link,
+                                rel: "noreferrer",
+                                target: "_blank",
+                              }
+                            : { disabled: true })}
+                        >
+                          <LinkSimpleIcon aria-hidden />
+                        </ActionIcon>
+                      </Group>
+                    </Group>
+                  </Paper>
+                ))}
+              </Stack>
+              <Button
+                leftSection={
+                  <PlusIcon aria-hidden size="1.25em" weight="bold" />
+                }
+                onClick={open}
+                variant="light"
+                w="fit-content"
+              >
+                add material
+              </Button>
+            </Stack>
+          </Container>
+        </AppShell.Main>
+        <AppShell.Footer py="md">
+          <Container>
+            <Stack gap="xs">
+              <Progress aria-label="study progress" value={progress} />
+              <Group justify="space-between">
+                <Text>
+                  {formatMinutes(doneMinutes)}/{formatMinutes(totalMinutes)}{" "}
+                  done
+                </Text>
+                <Text>{formatMinutes(remainingMinutes)} remaining</Text>
+              </Group>
+            </Stack>
+          </Container>
+        </AppShell.Footer>
+      </AppShell>
       <AddMaterialModal isOpened={isModalOpened} onClose={close} />
     </MantineProvider>
   );
@@ -214,6 +239,25 @@ function applyShadowExceptTransparent(_currentTheme, { variant }) {
       root: { boxShadow: "var(--mantine-shadow-xs)" },
     }
   );
+}
+
+function calculateProgress(materials) {
+  let doneMinutes = 0;
+  let totalMinutes = 0;
+
+  if (materials) {
+    for (const material of materials) {
+      doneMinutes += material.done_minutes;
+      totalMinutes += material.duration_minutes;
+    }
+  }
+
+  return {
+    doneMinutes,
+    progress: (doneMinutes / totalMinutes) * 100,
+    remainingMinutes: totalMinutes - doneMinutes,
+    totalMinutes,
+  };
 }
 
 function createShadow(height, color = "var(--mantine-primary-color-3)") {
