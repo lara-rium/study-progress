@@ -1,6 +1,9 @@
 import {
-  Anchor,
+  ActionIcon,
+  Badge,
+  Box,
   Button,
+  Center,
   Chip,
   Combobox,
   ComboboxPopover,
@@ -10,15 +13,15 @@ import {
   Divider,
   Group,
   lighten,
-  List,
   MantineProvider,
+  Paper,
   Stack,
   Switch,
   Text,
   Title,
 } from "@mantine/core";
 import { useDisclosure, useFetch } from "@mantine/hooks";
-import { PlusIcon } from "@phosphor-icons/react";
+import { LinkSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import AddMaterialModal from "./add-material-modal.jsx";
@@ -35,17 +38,38 @@ const theme = {
   autoContrast: true,
   black: darken(grayColors.at(-1), 0.5),
   colors: { gray: grayColors },
+  components: {
+    ActionIcon: ActionIcon.extend({
+      styles: (currentTheme, properties) =>
+        properties.disabled && properties.variant === "outline"
+          ? {
+              root: {
+                background: "transparent",
+                borderColor: "currentColor",
+                boxShadow: createShadow(
+                  2,
+                  "var(--mantine-color-disabled-border)",
+                ),
+              },
+            }
+          : applyShadowExceptTransparent(currentTheme, properties),
+    }),
+    Badge: Badge.extend({
+      defaultProps: { tt: "none" },
+      styles: applyShadowExceptTransparent,
+    }),
+  },
   cursorType: "pointer",
   defaultRadius: "lg",
   fontFamily: `'Cabin Variable', ${DEFAULT_THEME.fontFamily}`,
   primaryColor: "violet",
   respectReducedMotion: true,
   shadows: {
-    lg: "0 1px 2px 0 rgba(0, 0, 0, 0.09), 0 2.4px 12px 0 rgba(0, 0, 0, 0.18)",
-    md: "0 1px 2px 0 rgba(0, 0, 0, 0.09), 0 1.2px 6px 0 rgba(0, 0, 0, 0.18)",
-    sm: "0 1px 2px 0 rgba(0, 0, 0, 0.09), 0 0.6px 3px 0 rgba(0, 0, 0, 0.18)",
-    xl: "0 1px 3px 0 rgba(0, 0, 0, 0.09), 0 4px 20px 0 rgba(0, 0, 0, 0.18)",
-    xs: "0 1px 2px 0 rgba(0, 0, 0, 0.09), 0 0.3px 1.5px 0 rgba(0, 0, 0, 0.18)",
+    lg: createShadow(7),
+    md: createShadow(5),
+    sm: createShadow(3),
+    xl: createShadow(10),
+    xs: createShadow(2),
   },
   white: lighten(grayColors[0], 0.5),
 };
@@ -124,26 +148,51 @@ export default function App() {
               </Chip.Group>
             </Group>
           </Stack>
-          <List>
+          <Stack>
             {filteredMaterials?.map((material) => (
-              <List.Item key={material.identifier}>
-                {material.course_name} · week {material.course_week} ·{" "}
-                {material.material_link ? (
-                  <Anchor
-                    href={material.material_link}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    {material.material_name}
-                  </Anchor>
-                ) : (
-                  material.material_name
-                )}{" "}
-                · {formatMinutes(material.done_minutes)}/
-                {formatMinutes(material.duration_minutes)}
-              </List.Item>
+              <Paper key={material.identifier} p="md" shadow="sm">
+                <Group>
+                  <Badge variant="outline">
+                    {material.course_name} {material.course_week}.
+                    {material.material_index}
+                  </Badge>
+                  <Text>{material.material_name}</Text>
+                  <Group gap="xs" ml="auto">
+                    {Boolean(material.is_optional) && (
+                      <Badge variant="transparent">optional</Badge>
+                    )}
+                    {Boolean(material.is_listenable) && (
+                      <Badge variant="transparent">listenable</Badge>
+                    )}
+                    <Badge pos="relative" variant="outline">
+                      <Box aria-hidden component="span" opacity={0}>
+                        00:00 of 00:00
+                      </Box>
+                      <Center component="span" inset={0} pos="absolute">
+                        {formatMinutes(material.done_minutes)} of{" "}
+                        {formatMinutes(material.duration_minutes)}
+                      </Center>
+                    </Badge>
+                    <ActionIcon
+                      aria-label={`open ${material.material_name}`}
+                      radius="xl"
+                      variant="outline"
+                      {...(material.material_link
+                        ? {
+                            component: "a",
+                            href: material.material_link,
+                            rel: "noreferrer",
+                            target: "_blank",
+                          }
+                        : { disabled: true })}
+                    >
+                      <LinkSimpleIcon aria-hidden />
+                    </ActionIcon>
+                  </Group>
+                </Group>
+              </Paper>
             ))}
-          </List>
+          </Stack>
           <Button
             leftSection={<PlusIcon aria-hidden size="1.25em" weight="bold" />}
             onClick={open}
@@ -157,6 +206,18 @@ export default function App() {
       <AddMaterialModal isOpened={isModalOpened} onClose={close} />
     </MantineProvider>
   );
+}
+
+function applyShadowExceptTransparent(_currentTheme, { variant }) {
+  return (
+    variant !== "transparent" && {
+      root: { boxShadow: "var(--mantine-shadow-xs)" },
+    }
+  );
+}
+
+function createShadow(height, color = "var(--mantine-primary-color-3)") {
+  return `0 0 0 1px ${color}, 0 ${height}px 0 0 ${color}`;
 }
 
 function formatMinutes(minutes) {
