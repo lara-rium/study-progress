@@ -153,8 +153,8 @@ export default function App() {
                           {material.course_name} {material.course_week}.
                           {material.material_index}
                         </Text>
-                        <Text>{material.material_name}</Text>
-                        <Group gap="xs" ml="auto">
+                        <Group gap="xs">
+                          <Text>{material.material_name}</Text>
                           {!material.is_optional && (
                             <Tooltip.Floating label="required">
                               <AsteriskIcon
@@ -171,6 +171,8 @@ export default function App() {
                               />
                             </Tooltip.Floating>
                           )}
+                        </Group>
+                        <Group gap="xs" ml="auto">
                           <ActionIcon.Group>
                             <Tooltip.Floating label="-5 minutes">
                               <ActionIcon
