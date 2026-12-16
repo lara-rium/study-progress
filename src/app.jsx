@@ -38,6 +38,7 @@ export default function App() {
   const { data: materials, refetch } = useFetch("/api/materials");
   const [onlyListenable, { toggle: toggleListenable }] = useDisclosure();
   const [onlyRequired, { toggle: toggleRequired }] = useDisclosure();
+  const [onlyUnfinished, { toggle: toggleUnfinished }] = useDisclosure();
   const [selectedCourses, setSelectedCourses] = useState([]);
   const [selectedWeeks, setSelectedWeeks] = useState([]);
 
@@ -51,6 +52,7 @@ export default function App() {
     matchesFilters(material, {
       onlyListenable,
       onlyRequired,
+      onlyUnfinished,
       selectedCourses,
       selectedWeeks,
     }),
@@ -120,6 +122,12 @@ export default function App() {
                         checked={onlyListenable}
                         label="listenable"
                         onChange={toggleListenable}
+                        variant="outline"
+                      />
+                      <Checkbox
+                        checked={onlyUnfinished}
+                        label="unfinished"
+                        onChange={toggleUnfinished}
                         variant="outline"
                       />
                     </Group>
@@ -309,9 +317,16 @@ function formatMinutes(minutes) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
+// eslint-disable-next-line max-statements, sonarjs/cyclomatic-complexity
 function matchesFilters(
   material,
-  { onlyListenable, onlyRequired, selectedCourses, selectedWeeks },
+  {
+    onlyListenable,
+    onlyRequired,
+    onlyUnfinished,
+    selectedCourses,
+    selectedWeeks,
+  },
 ) {
   if (
     selectedCourses.length > 0 &&
@@ -332,6 +347,10 @@ function matchesFilters(
   }
 
   if (onlyListenable && !material.material_audio_link) {
+    return false;
+  }
+
+  if (onlyUnfinished && material.done_minutes >= material.duration_minutes) {
     return false;
   }
 
