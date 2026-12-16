@@ -41,18 +41,10 @@ export default {
   fontFamily: `'Cabin Variable', ${DEFAULT_THEME.fontFamily}`,
   primaryColor: "violet",
   respectReducedMotion: true,
-  shadows: {
-    lg: createShadow(7),
-    md: createShadow(5),
-    sm: createShadow(3),
-    xl: createShadow(10),
-    xs: createShadow(2),
-  },
+  shadows: { lg: "none", md: "none", sm: "none", xl: "none", xs: "none" },
   white: lighten(grayColors[0], 0.5),
 };
 
-function createShadow(height) {
-  const color = "var(--mantine-primary-color-3)";
-
-  return `0 0 0 1px ${color}, 0 ${height}px 0 0 ${color}`;
+export function createBorder(color = "var(--mantine-primary-color-3)") {
+  return { border: `solid ${color}`, borderWidth: "1px 1px 3px" };
 }

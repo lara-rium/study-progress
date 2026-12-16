@@ -11,6 +11,8 @@ import { TimePicker } from "@mantine/dates";
 import { isNotEmpty, useForm } from "@mantine/form";
 import { ClockIcon } from "@phosphor-icons/react";
 
+import { createBorder } from "./theme.js";
+
 export default function AddMaterialModal({ isOpened, onClose }) {
   const form = useForm({
     initialValues: {
@@ -49,7 +51,12 @@ export default function AddMaterialModal({ isOpened, onClose }) {
   }
 
   return (
-    <Modal onClose={onClose} opened={isOpened} title="add material">
+    <Modal
+      onClose={onClose}
+      opened={isOpened}
+      styles={{ content: createBorder() }}
+      title="add material"
+    >
       <form noValidate onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>
           <TextInput

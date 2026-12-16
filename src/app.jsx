@@ -29,7 +29,7 @@ import {
 import { useState } from "react";
 
 import AddMaterialModal from "./add-material-modal.jsx";
-import theme from "./theme.js";
+import theme, { createBorder } from "./theme.js";
 
 // eslint-disable-next-line max-statements
 export default function App() {
@@ -126,7 +126,11 @@ export default function App() {
                 </Stack>
                 <Stack>
                   {filteredMaterials?.map((material) => (
-                    <Paper key={material.identifier} p="md" shadow="sm">
+                    <Paper
+                      key={material.identifier}
+                      p="md"
+                      style={createProgressBorder(material)}
+                    >
                       <Group>
                         <Text c="dimmed" size="sm">
                           {material.course_name} {material.course_week}.
@@ -229,6 +233,15 @@ function calculateProgress(materials) {
     progress: (doneMinutes / totalMinutes) * 100,
     remainingMinutes: totalMinutes - doneMinutes,
     totalMinutes,
+  };
+}
+
+function createProgressBorder(material) {
+  const progress = (material.done_minutes / material.duration_minutes) * 100;
+
+  return {
+    ...createBorder("transparent"),
+    background: `linear-gradient(var(--mantine-color-body), var(--mantine-color-body)) padding-box, linear-gradient(to right, var(--mantine-primary-color-3) ${progress}%, var(--mantine-color-gray-3) ${progress}%) border-box`,
   };
 }
 
