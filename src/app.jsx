@@ -87,7 +87,7 @@ export default function App() {
             <Container py="xl">
               <Stack gap="xl">
                 <Stack gap="sm">
-                  <Group justify="space-between">
+                  <Group>
                     <ComboboxPopover
                       data={courseNames}
                       multiple
@@ -96,6 +96,8 @@ export default function App() {
                     >
                       <ComboboxPopover.Target>
                         <Button
+                          flex={1}
+                          justify="space-between"
                           rightSection={
                             <Combobox.Chevron color="currentColor" />
                           }
