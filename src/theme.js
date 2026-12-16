@@ -19,23 +19,14 @@ export default {
   colors: { gray: grayColors },
   components: {
     ActionIcon: ActionIcon.extend({
-      styles: (currentTheme, properties) =>
-        properties.disabled && properties.variant === "outline"
-          ? {
-              root: {
-                background: "transparent",
-                borderColor: "currentColor",
-                boxShadow: createShadow(
-                  2,
-                  "var(--mantine-color-disabled-border)",
-                ),
-              },
-            }
-          : applyShadowExceptTransparent(currentTheme, properties),
+      styles: (_currentTheme, { disabled, variant }) =>
+        disabled &&
+        variant === "outline" && {
+          root: { background: "transparent", borderColor: "currentColor" },
+        },
     }),
     Tooltip: Tooltip.extend({
       defaultProps: { color: "violet", variant: "white" },
-      styles: { tooltip: { boxShadow: "var(--mantine-shadow-xs)" } },
     }),
   },
   cursorType: "pointer",
@@ -53,14 +44,8 @@ export default {
   white: lighten(grayColors[0], 0.5),
 };
 
-function applyShadowExceptTransparent(_currentTheme, { variant }) {
-  return (
-    variant !== "transparent" && {
-      root: { boxShadow: "var(--mantine-shadow-xs)" },
-    }
-  );
-}
+function createShadow(height) {
+  const color = "var(--mantine-primary-color-3)";
 
-function createShadow(height, color = "var(--mantine-primary-color-3)") {
   return `0 0 0 1px ${color}, 0 ${height}px 0 0 ${color}`;
 }
