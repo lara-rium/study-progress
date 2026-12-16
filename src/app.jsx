@@ -1,7 +1,7 @@
+/* eslint-disable max-lines */
 import {
   ActionIcon,
   AppShell,
-  Box,
   Button,
   Center,
   Checkbox,
@@ -19,11 +19,12 @@ import {
   Title,
   Tooltip,
 } from "@mantine/core";
-import { useDisclosure, useFetch } from "@mantine/hooks";
+import { clamp, useDisclosure, useFetch } from "@mantine/hooks";
 import {
   AsteriskIcon,
   HeadphonesIcon,
   LinkSimpleIcon,
+  MinusIcon,
   PlusIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -34,7 +35,7 @@ import theme, { createBorder } from "./theme.js";
 // eslint-disable-next-line max-statements
 export default function App() {
   const [isModalOpened, { close, open }] = useDisclosure();
-  const { data: materials } = useFetch("/api/materials");
+  const { data: materials, refetch } = useFetch("/api/materials");
   const [onlyListenable, { toggle: toggleListenable }] = useDisclosure();
   const [onlyRequired, { toggle: toggleRequired }] = useDisclosure();
   const [selectedCourses, setSelectedCourses] = useState([]);
@@ -56,6 +57,22 @@ export default function App() {
   );
   const { doneMinutes, progress, remainingMinutes, totalMinutes } =
     calculateProgress(filteredMaterials);
+
+  async function updateDoneMinutes(material, deltaMinutes) {
+    const updatedDoneMinutes = clamp(
+      material.done_minutes + deltaMinutes,
+      0,
+      material.duration_minutes,
+    );
+
+    await fetch(`/api/materials/${material.identifier}`, {
+      body: JSON.stringify({ doneMinutes: updatedDoneMinutes }),
+      headers: { "Content-Type": "application/json" },
+      method: "PATCH",
+    });
+
+    await refetch();
+  }
 
   return (
     <MantineProvider forceColorScheme="light" theme={theme}>
@@ -154,15 +171,49 @@ export default function App() {
                               />
                             </Tooltip.Floating>
                           )}
-                          <Text c="dimmed" pos="relative" size="sm">
-                            <Box aria-hidden component="span" opacity={0}>
-                              00:00 of 00:00
-                            </Box>
-                            <Center component="span" inset={0} pos="absolute">
-                              {formatMinutes(material.done_minutes)} of{" "}
-                              {formatMinutes(material.duration_minutes)}
-                            </Center>
-                          </Text>
+                          <ActionIcon.Group>
+                            <Tooltip.Floating label="-5 minutes">
+                              <ActionIcon
+                                aria-label={`subtract 5 minutes from ${material.material_name}`}
+                                disabled={material.done_minutes <= 0}
+                                miw="auto"
+                                onClick={() => updateDoneMinutes(material, -5)}
+                                pl={6}
+                                pr={2}
+                                variant="outline"
+                                w="auto"
+                              >
+                                <MinusIcon aria-hidden />
+                              </ActionIcon>
+                            </Tooltip.Floating>
+                            <ActionIcon.GroupSection
+                              px={5}
+                              size="md"
+                              variant="outline"
+                            >
+                              <Text ff="monospace" size="sm">
+                                {formatMinutes(material.done_minutes)} of{" "}
+                                {formatMinutes(material.duration_minutes)}
+                              </Text>
+                            </ActionIcon.GroupSection>
+                            <Tooltip.Floating label="+5 minutes">
+                              <ActionIcon
+                                aria-label={`add 5 minutes to ${material.material_name}`}
+                                disabled={
+                                  material.done_minutes >=
+                                  material.duration_minutes
+                                }
+                                miw="auto"
+                                onClick={() => updateDoneMinutes(material, 5)}
+                                pl={2}
+                                pr={6}
+                                variant="outline"
+                                w="auto"
+                              >
+                                <PlusIcon aria-hidden />
+                              </ActionIcon>
+                            </Tooltip.Floating>
+                          </ActionIcon.Group>
                           <ActionIcon
                             aria-label={`open ${material.material_name}`}
                             radius="xl"

@@ -39,6 +39,7 @@ export default {
   cursorType: "pointer",
   defaultRadius: "lg",
   fontFamily: `'Cabin Variable', ${DEFAULT_THEME.fontFamily}`,
+  fontFamilyMonospace: `'Cascadia Mono Variable', ${DEFAULT_THEME.fontFamilyMonospace}`,
   primaryColor: "violet",
   respectReducedMotion: true,
   shadows: { lg: "none", md: "none", sm: "none", xl: "none", xs: "none" },

@@ -1,4 +1,5 @@
 import "@fontsource-variable/cabin";
+import "@fontsource-variable/cascadia-mono";
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 import { StrictMode } from "react";
