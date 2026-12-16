@@ -24,14 +24,14 @@ async function createMaterial(request, environment) {
   const material = await request.json();
 
   await environment.DATABASE.prepare(
-    "insert into materials (course_name, course_week, done_minutes, duration_minutes, is_listenable, is_optional, material_index, material_link, material_name) values (?, ?, 0, ?, ?, ?, ?, ?, ?)",
+    "insert into materials (course_name, course_week, done_minutes, duration_minutes, is_optional, material_audio_link, material_index, material_link, material_name) values (?, ?, 0, ?, ?, ?, ?, ?, ?)",
   )
     .bind(
       material.courseName,
       material.courseWeek,
       material.durationMinutes,
-      Number(material.isListenable),
       Number(material.isOptional),
+      material.materialAudioLink || null,
       material.materialIndex,
       material.materialLink || null,
       material.materialName,

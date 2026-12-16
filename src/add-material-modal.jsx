@@ -20,8 +20,8 @@ export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
       courseName: "",
       courseWeek: "",
       duration: "",
-      isListenable: false,
       isOptional: false,
+      materialAudioLink: "",
       materialIndex: "",
       materialLink: "",
       materialName: "",
@@ -89,6 +89,10 @@ export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
             label="material link"
             {...form.getInputProps("materialLink")}
           />
+          <TextInput
+            label="material audio link"
+            {...form.getInputProps("materialAudioLink")}
+          />
           <Group>
             <TimePicker
               flex={1}
@@ -97,11 +101,6 @@ export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
               minutesInputLabel="minutes"
               type="duration"
               {...form.getInputProps("duration")}
-            />
-            <Checkbox
-              label="listenable"
-              variant="outline"
-              {...form.getInputProps("isListenable", { type: "checkbox" })}
             />
             <Checkbox
               label="optional"

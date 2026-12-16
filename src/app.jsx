@@ -163,14 +163,6 @@ export default function App() {
                               />
                             </Tooltip.Floating>
                           )}
-                          {Boolean(material.is_listenable) && (
-                            <Tooltip.Floating label="listenable">
-                              <HeadphonesIcon
-                                aria-label="listenable"
-                                color="var(--mantine-color-dimmed)"
-                              />
-                            </Tooltip.Floating>
-                          )}
                         </Group>
                         <Group gap="xs" ml="auto">
                           <ActionIcon.Group>
@@ -217,17 +209,20 @@ export default function App() {
                             </Tooltip.Floating>
                           </ActionIcon.Group>
                           <ActionIcon
+                            aria-label={`listen to ${material.material_name}`}
+                            radius="xl"
+                            variant="outline"
+                            {...createLinkProperties(
+                              material.material_audio_link,
+                            )}
+                          >
+                            <HeadphonesIcon aria-hidden />
+                          </ActionIcon>
+                          <ActionIcon
                             aria-label={`open ${material.material_name}`}
                             radius="xl"
                             variant="outline"
-                            {...(material.material_link
-                              ? {
-                                  component: "a",
-                                  href: material.material_link,
-                                  rel: "noreferrer",
-                                  target: "_blank",
-                                }
-                              : { disabled: true })}
+                            {...createLinkProperties(material.material_link)}
                           >
                             <LinkSimpleIcon aria-hidden />
                           </ActionIcon>
@@ -293,6 +288,12 @@ function calculateProgress(materials) {
   };
 }
 
+function createLinkProperties(link) {
+  return link
+    ? { component: "a", href: link, rel: "noreferrer", target: "_blank" }
+    : { disabled: true };
+}
+
 function createProgressBorder(material) {
   const progress = (material.done_minutes / material.duration_minutes) * 100;
 
@@ -328,7 +329,7 @@ function matchesFilters(
     return false;
   }
 
-  if (onlyListenable && !material.is_listenable) {
+  if (onlyListenable && !material.material_audio_link) {
     return false;
   }
 
