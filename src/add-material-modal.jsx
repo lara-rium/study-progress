@@ -7,15 +7,16 @@ import {
   Stack,
   TextInput,
 } from "@mantine/core";
+import { TimePicker } from "@mantine/dates";
 import { isNotEmpty, useForm } from "@mantine/form";
+import { ClockIcon } from "@phosphor-icons/react";
 
 export default function AddMaterialModal({ isOpened, onClose }) {
   const form = useForm({
     initialValues: {
       courseName: "",
       courseWeek: "",
-      durationHours: 0,
-      durationMinutes: 0,
+      duration: "",
       isListenable: false,
       isOptional: false,
       materialIndex: "",
@@ -25,18 +26,15 @@ export default function AddMaterialModal({ isOpened, onClose }) {
     validate: {
       courseName: isNotEmpty("required"),
       courseWeek: isNotEmpty("required"),
-      durationHours: isNotEmpty("required"),
-      durationMinutes: isNotEmpty("required"),
+      duration: isNotEmpty("required"),
       materialIndex: isNotEmpty("required"),
       materialName: isNotEmpty("required"),
     },
   });
 
-  async function handleSubmit({
-    durationHours,
-    durationMinutes,
-    ...otherFields
-  }) {
+  async function handleSubmit({ duration, ...otherFields }) {
+    const [durationHours, durationMinutes] = duration.split(":").map(Number);
+
     await fetch("/api/materials", {
       body: JSON.stringify({
         ...otherFields,
@@ -82,35 +80,29 @@ export default function AddMaterialModal({ isOpened, onClose }) {
             label="material link"
             {...form.getInputProps("materialLink")}
           />
-          <Group grow>
-            <NumberInput
-              allowDecimal={false}
-              allowNegative={false}
-              label="hours"
-              required
-              {...form.getInputProps("durationHours")}
+          <Group>
+            <TimePicker
+              flex={1}
+              hoursInputLabel="hours"
+              leftSection={<ClockIcon aria-hidden />}
+              minutesInputLabel="minutes"
+              type="duration"
+              {...form.getInputProps("duration")}
             />
-            <NumberInput
-              allowDecimal={false}
-              allowNegative={false}
-              label="minutes"
-              max={59}
-              min={0}
-              required
-              {...form.getInputProps("durationMinutes")}
+            <Checkbox
+              label="listenable"
+              variant="outline"
+              {...form.getInputProps("isListenable", { type: "checkbox" })}
+            />
+            <Checkbox
+              label="optional"
+              variant="outline"
+              {...form.getInputProps("isOptional", { type: "checkbox" })}
             />
           </Group>
-          <Checkbox
-            label="listenable"
-            variant="outline"
-            {...form.getInputProps("isListenable", { type: "checkbox" })}
-          />
-          <Checkbox
-            label="optional"
-            variant="outline"
-            {...form.getInputProps("isOptional", { type: "checkbox" })}
-          />
-          <Button type="submit">save</Button>
+          <Button type="submit" variant="outline">
+            save
+          </Button>
         </Stack>
       </form>
     </Modal>

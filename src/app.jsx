@@ -182,7 +182,7 @@ export default function App() {
                     <PlusIcon aria-hidden size="1.25em" weight="bold" />
                   }
                   onClick={open}
-                  variant="light"
+                  variant="outline"
                   w="fit-content"
                 >
                   add material
