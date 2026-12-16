@@ -102,10 +102,12 @@ export default function AddMaterialModal({ isOpened, onClose }) {
           </Group>
           <Checkbox
             label="listenable"
+            variant="outline"
             {...form.getInputProps("isListenable", { type: "checkbox" })}
           />
           <Checkbox
             label="optional"
+            variant="outline"
             {...form.getInputProps("isOptional", { type: "checkbox" })}
           />
           <Button type="submit">save</Button>

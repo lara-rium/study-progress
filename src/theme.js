@@ -15,7 +15,6 @@ const grayColors = [
 /* eslint-enable perfectionist/sort-arrays */
 
 export default {
-  autoContrast: true,
   black: darken(grayColors.at(-1), 0.5),
   colors: { gray: grayColors },
   components: {

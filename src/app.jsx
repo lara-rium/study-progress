@@ -4,6 +4,7 @@ import {
   Box,
   Button,
   Center,
+  Checkbox,
   Chip,
   Combobox,
   ComboboxPopover,
@@ -15,7 +16,6 @@ import {
   Progress,
   ScrollArea,
   Stack,
-  Switch,
   Text,
   Title,
   Tooltip,
@@ -77,11 +77,11 @@ export default function App() {
                     >
                       <ComboboxPopover.Target>
                         <Button
-                          color={
-                            selectedCourses.length > 0 ? "violet" : "gray.1"
-                          }
                           rightSection={
                             <Combobox.Chevron color="currentColor" />
+                          }
+                          variant={
+                            selectedCourses.length > 0 ? "outline" : "default"
                           }
                         >
                           courses
@@ -89,15 +89,17 @@ export default function App() {
                       </ComboboxPopover.Target>
                     </ComboboxPopover>
                     <Group>
-                      <Switch
+                      <Checkbox
                         checked={onlyRequired}
                         label="required"
                         onChange={toggleRequired}
+                        variant="outline"
                       />
-                      <Switch
+                      <Checkbox
                         checked={onlyListenable}
                         label="listenable"
                         onChange={toggleListenable}
+                        variant="outline"
                       />
                     </Group>
                   </Group>
@@ -109,7 +111,11 @@ export default function App() {
                       value={selectedWeeks}
                     >
                       {courseWeeks.map((courseWeek) => (
-                        <Chip key={courseWeek} value={courseWeek}>
+                        <Chip
+                          key={courseWeek}
+                          value={courseWeek}
+                          variant="outline"
+                        >
                           {courseWeek}
                         </Chip>
                       ))}
