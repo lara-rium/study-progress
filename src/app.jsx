@@ -135,20 +135,20 @@ export default function App() {
                         <Text>{material.material_name}</Text>
                         <Group gap="xs" ml="auto">
                           {!material.is_optional && (
-                            <Tooltip label="required">
+                            <Tooltip.Floating label="required">
                               <AsteriskIcon
                                 aria-label="required"
                                 color="var(--mantine-color-dimmed)"
                               />
-                            </Tooltip>
+                            </Tooltip.Floating>
                           )}
                           {Boolean(material.is_listenable) && (
-                            <Tooltip label="listenable">
+                            <Tooltip.Floating label="listenable">
                               <HeadphonesIcon
                                 aria-label="listenable"
                                 color="var(--mantine-color-dimmed)"
                               />
-                            </Tooltip>
+                            </Tooltip.Floating>
                           )}
                           <Text c="dimmed" pos="relative" size="sm">
                             <Box aria-hidden component="span" opacity={0}>

@@ -3,7 +3,7 @@ import {
   darken,
   DEFAULT_THEME,
   lighten,
-  Tooltip,
+  TooltipFloating,
 } from "@mantine/core";
 
 const grayBase = darken(DEFAULT_THEME.colors.violet[9], 0.35);
@@ -25,8 +25,15 @@ export default {
           root: { background: "transparent", borderColor: "currentColor" },
         },
     }),
-    Tooltip: Tooltip.extend({
-      defaultProps: { color: "violet", variant: "white" },
+    TooltipFloating: TooltipFloating.extend({
+      defaultProps: {
+        bd: "1px solid violet.3",
+        bg: "white",
+        // eslint-disable-next-line id-length
+        c: "violet",
+        fz: "xs",
+        position: "top",
+      },
     }),
   },
   cursorType: "pointer",
