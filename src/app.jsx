@@ -9,7 +9,6 @@ import {
   Combobox,
   ComboboxPopover,
   Container,
-  Divider,
   Group,
   MantineProvider,
   Paper,
@@ -60,13 +59,16 @@ export default function App() {
 
   return (
     <MantineProvider forceColorScheme="light" theme={theme}>
-      <AppShell footer={{ height: 76 }}>
+      <AppShell footer={{ height: 76 }} header={{ height: 76 }}>
+        <AppShell.Header>
+          <Center h="100%">
+            <Title>study progress</Title>
+          </Center>
+        </AppShell.Header>
         <AppShell.Main>
           <ScrollArea>
             <Container py="xl">
               <Stack gap="xl">
-                <Title ta="center">study progress</Title>
-                <Divider />
                 <Stack gap="sm">
                   <Group justify="space-between">
                     <ComboboxPopover
