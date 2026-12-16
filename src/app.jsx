@@ -1,7 +1,6 @@
 import {
   ActionIcon,
   AppShell,
-  Badge,
   Box,
   Button,
   Center,
@@ -9,11 +8,8 @@ import {
   Combobox,
   ComboboxPopover,
   Container,
-  darken,
-  DEFAULT_THEME,
   Divider,
   Group,
-  lighten,
   MantineProvider,
   Paper,
   Progress,
@@ -21,60 +17,19 @@ import {
   Switch,
   Text,
   Title,
+  Tooltip,
 } from "@mantine/core";
 import { useDisclosure, useFetch } from "@mantine/hooks";
-import { LinkSimpleIcon, PlusIcon } from "@phosphor-icons/react";
+import {
+  AsteriskIcon,
+  HeadphonesIcon,
+  LinkSimpleIcon,
+  PlusIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 
 import AddMaterialModal from "./add-material-modal.jsx";
-
-const grayBase = darken(DEFAULT_THEME.colors.violet[9], 0.35);
-
-/* eslint-disable perfectionist/sort-arrays */
-const grayColors = [
-  0.94, 0.88, 0.81, 0.72, 0.62, 0.5, 0.38, 0.24, 0.12, 0.04,
-].map((amount) => lighten(grayBase, amount));
-/* eslint-enable perfectionist/sort-arrays */
-
-const theme = {
-  autoContrast: true,
-  black: darken(grayColors.at(-1), 0.5),
-  colors: { gray: grayColors },
-  components: {
-    ActionIcon: ActionIcon.extend({
-      styles: (currentTheme, properties) =>
-        properties.disabled && properties.variant === "outline"
-          ? {
-              root: {
-                background: "transparent",
-                borderColor: "currentColor",
-                boxShadow: createShadow(
-                  2,
-                  "var(--mantine-color-disabled-border)",
-                ),
-              },
-            }
-          : applyShadowExceptTransparent(currentTheme, properties),
-    }),
-    Badge: Badge.extend({
-      defaultProps: { tt: "none" },
-      styles: applyShadowExceptTransparent,
-    }),
-  },
-  cursorType: "pointer",
-  defaultRadius: "lg",
-  fontFamily: `'Cabin Variable', ${DEFAULT_THEME.fontFamily}`,
-  primaryColor: "violet",
-  respectReducedMotion: true,
-  shadows: {
-    lg: createShadow(7),
-    md: createShadow(5),
-    sm: createShadow(3),
-    xl: createShadow(10),
-    xs: createShadow(2),
-  },
-  white: lighten(grayColors[0], 0.5),
-};
+import theme from "./theme.js";
 
 // eslint-disable-next-line max-statements
 export default function App() {
@@ -159,19 +114,29 @@ export default function App() {
                 {filteredMaterials?.map((material) => (
                   <Paper key={material.identifier} p="md" shadow="sm">
                     <Group>
-                      <Badge variant="outline">
+                      <Text c="dimmed" size="sm">
                         {material.course_name} {material.course_week}.
                         {material.material_index}
-                      </Badge>
+                      </Text>
                       <Text>{material.material_name}</Text>
                       <Group gap="xs" ml="auto">
-                        {Boolean(material.is_optional) && (
-                          <Badge variant="transparent">optional</Badge>
+                        {!material.is_optional && (
+                          <Tooltip label="required">
+                            <AsteriskIcon
+                              aria-label="required"
+                              color="var(--mantine-color-dimmed)"
+                            />
+                          </Tooltip>
                         )}
                         {Boolean(material.is_listenable) && (
-                          <Badge variant="transparent">listenable</Badge>
+                          <Tooltip label="listenable">
+                            <HeadphonesIcon
+                              aria-label="listenable"
+                              color="var(--mantine-color-dimmed)"
+                            />
+                          </Tooltip>
                         )}
-                        <Badge pos="relative" variant="outline">
+                        <Text c="dimmed" pos="relative" size="sm">
                           <Box aria-hidden component="span" opacity={0}>
                             00:00 of 00:00
                           </Box>
@@ -179,7 +144,7 @@ export default function App() {
                             {formatMinutes(material.done_minutes)} of{" "}
                             {formatMinutes(material.duration_minutes)}
                           </Center>
-                        </Badge>
+                        </Text>
                         <ActionIcon
                           aria-label={`open ${material.material_name}`}
                           radius="xl"
@@ -233,14 +198,6 @@ export default function App() {
   );
 }
 
-function applyShadowExceptTransparent(_currentTheme, { variant }) {
-  return (
-    variant !== "transparent" && {
-      root: { boxShadow: "var(--mantine-shadow-xs)" },
-    }
-  );
-}
-
 function calculateProgress(materials) {
   let doneMinutes = 0;
   let totalMinutes = 0;
@@ -258,10 +215,6 @@ function calculateProgress(materials) {
     remainingMinutes: totalMinutes - doneMinutes,
     totalMinutes,
   };
-}
-
-function createShadow(height, color = "var(--mantine-primary-color-3)") {
-  return `0 0 0 1px ${color}, 0 ${height}px 0 0 ${color}`;
 }
 
 function formatMinutes(minutes) {
