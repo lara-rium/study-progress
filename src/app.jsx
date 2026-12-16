@@ -84,7 +84,7 @@ export default function App() {
         <AppShell.Header>
           <Container h="100%">
             <Group h="100%" justify="space-between">
-              <Title>study progress</Title>
+              <Title>Study Progress</Title>
               <Button
                 leftSection={
                   <SignOutIcon aria-hidden size="1.25em" weight="bold" />
@@ -122,7 +122,7 @@ export default function App() {
                             selectedCourses.length > 0 ? "outline" : "default"
                           }
                         >
-                          courses
+                          Courses
                         </Button>
                       </ComboboxPopover.Target>
                     </ComboboxPopover>
@@ -130,21 +130,21 @@ export default function App() {
                       <Checkbox
                         checked={onlyRequired}
                         icon={AsteriskIcon}
-                        label="required"
+                        label="Required"
                         onChange={toggleRequired}
                         variant="outline"
                       />
                       <Checkbox
                         checked={onlyListenable}
                         icon={HeadphonesIcon}
-                        label="listenable"
+                        label="Listenable"
                         onChange={toggleListenable}
                         variant="outline"
                       />
                       <Checkbox
                         checked={onlyUnfinished}
                         icon={ClockCountdownIcon}
-                        label="unfinished"
+                        label="Unfinished"
                         onChange={toggleUnfinished}
                         variant="outline"
                       />
@@ -153,7 +153,7 @@ export default function App() {
                   <Group gap="xs">
                     <Group gap={4}>
                       <CalendarBlankIcon aria-hidden />
-                      <Text>week</Text>
+                      <Text>Week</Text>
                     </Group>
                     <Chip.Group
                       multiple
@@ -203,9 +203,9 @@ export default function App() {
                           <Group gap="xs">
                             <Text>{material.material_name}</Text>
                             {!material.is_optional && (
-                              <Tooltip.Floating label="required">
+                              <Tooltip.Floating label="Required">
                                 <AsteriskIcon
-                                  aria-label="required"
+                                  aria-label="Required"
                                   color="var(--mantine-color-dimmed)"
                                 />
                               </Tooltip.Floating>
@@ -215,7 +215,7 @@ export default function App() {
                             <ActionIcon.Group>
                               <Tooltip.Floating label="-5 minutes">
                                 <ActionIcon
-                                  aria-label={`subtract 5 minutes from ${material.material_name}`}
+                                  aria-label={`Subtract 5 minutes from ${material.material_name}`}
                                   disabled={material.done_minutes <= 0}
                                   miw="auto"
                                   onClick={() =>
@@ -241,7 +241,7 @@ export default function App() {
                               </ActionIcon.GroupSection>
                               <Tooltip.Floating label="+5 minutes">
                                 <ActionIcon
-                                  aria-label={`add 5 minutes to ${material.material_name}`}
+                                  aria-label={`Add 5 minutes to ${material.material_name}`}
                                   disabled={
                                     material.done_minutes >=
                                     material.duration_minutes
@@ -258,7 +258,7 @@ export default function App() {
                               </Tooltip.Floating>
                             </ActionIcon.Group>
                             <ActionIcon
-                              aria-label={`listen to ${material.material_name}`}
+                              aria-label={`Listen to ${material.material_name}`}
                               radius="xl"
                               variant="outline"
                               {...createLinkProperties(
@@ -268,7 +268,7 @@ export default function App() {
                               <HeadphonesIcon aria-hidden />
                             </ActionIcon>
                             <ActionIcon
-                              aria-label={`open ${material.material_name}`}
+                              aria-label={`Open ${material.material_name}`}
                               radius="xl"
                               variant="outline"
                               {...createLinkProperties(material.material_link)}
@@ -289,7 +289,7 @@ export default function App() {
                   variant="outline"
                   w="fit-content"
                 >
-                  add material
+                  Add material
                 </Button>
               </Stack>
             </Container>
@@ -298,10 +298,10 @@ export default function App() {
         <AppShell.Footer py="md">
           <Container>
             <Stack gap="xs">
-              <Progress aria-label="study progress" value={progress} />
+              <Progress aria-label="Study progress" value={progress} />
               <Group justify="space-between">
                 <Text>
-                  {formatMinutes(doneMinutes)}/{formatMinutes(totalMinutes)}{" "}
+                  {formatMinutes(doneMinutes)} of {formatMinutes(totalMinutes)}{" "}
                   done
                 </Text>
                 <Text>{formatMinutes(remainingMinutes)} remaining</Text>

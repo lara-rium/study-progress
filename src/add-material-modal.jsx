@@ -37,11 +37,11 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
       materialName: "",
     },
     validate: {
-      courseCode: isNotEmpty("required"),
-      courseWeek: isNotEmpty("required"),
-      duration: isNotEmpty("required"),
-      materialIndex: isNotEmpty("required"),
-      materialName: isNotEmpty("required"),
+      courseCode: isNotEmpty("Required"),
+      courseWeek: isNotEmpty("Required"),
+      duration: isNotEmpty("Required"),
+      materialIndex: isNotEmpty("Required"),
+      materialName: isNotEmpty("Required"),
     },
   });
 
@@ -66,13 +66,13 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
       onClose={onClose}
       opened={isOpened}
       styles={{ content: createBorder() }}
-      title="add material"
+      title="Add material"
     >
       <form noValidate onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>
           <Autocomplete
             data={courseCodes}
-            label="course code"
+            label="Course code"
             leftSection={<BooksIcon aria-hidden />}
             required
             {...form.getInputProps("courseCode")}
@@ -81,7 +81,7 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
             <NumberInput
               allowDecimal={false}
               allowNegative={false}
-              label="course week"
+              label="Course week"
               leftSection={<CalendarBlankIcon aria-hidden />}
               required
               {...form.getInputProps("courseWeek")}
@@ -89,14 +89,14 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
             <NumberInput
               allowDecimal={false}
               allowNegative={false}
-              label="material number"
+              label="Material number"
               leftSection={<ListNumbersIcon aria-hidden />}
               required
               {...form.getInputProps("materialIndex")}
             />
           </Group>
           <TextInput
-            label="material name"
+            label="Material name"
             leftSection={<BookOpenTextIcon aria-hidden />}
             required
             {...form.getInputProps("materialName")}
@@ -104,29 +104,29 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
           <Group align="flex-start">
             <TimePicker
               flex={1}
-              hoursInputLabel="hours"
-              label="material duration"
+              hoursInputLabel="Hours"
+              label="Material duration"
               leftSection={<ClockIcon aria-hidden />}
-              minutesInputLabel="minutes"
+              minutesInputLabel="Minutes"
               required
               type="duration"
               {...form.getInputProps("duration")}
             />
             <Checkbox
               icon={QuestionMarkIcon}
-              label="optional"
+              label="Optional"
               mt="xl"
               variant="outline"
               {...form.getInputProps("isOptional", { type: "checkbox" })}
             />
           </Group>
           <TextInput
-            label="material link"
+            label="Material link"
             leftSection={<LinkSimpleIcon aria-hidden />}
             {...form.getInputProps("materialLink")}
           />
           <TextInput
-            label="material audio link"
+            label="Material audio link"
             leftSection={<HeadphonesIcon aria-hidden />}
             {...form.getInputProps("materialAudioLink")}
           />
@@ -135,7 +135,7 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
             type="submit"
             variant="outline"
           >
-            save
+            Save
           </Button>
         </Stack>
       </form>
