@@ -86,15 +86,7 @@ export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
             required
             {...form.getInputProps("materialName")}
           />
-          <TextInput
-            label="material link"
-            {...form.getInputProps("materialLink")}
-          />
-          <TextInput
-            label="material audio link"
-            {...form.getInputProps("materialAudioLink")}
-          />
-          <Group align="last baseline">
+          <Group align="flex-start">
             <TimePicker
               flex={1}
               hoursInputLabel="hours"
@@ -106,10 +98,19 @@ export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
             />
             <Checkbox
               label="optional"
+              mt="xl"
               variant="outline"
               {...form.getInputProps("isOptional", { type: "checkbox" })}
             />
           </Group>
+          <TextInput
+            label="material link"
+            {...form.getInputProps("materialLink")}
+          />
+          <TextInput
+            label="material audio link"
+            {...form.getInputProps("materialAudioLink")}
+          />
           <Button type="submit" variant="outline">
             save
           </Button>
