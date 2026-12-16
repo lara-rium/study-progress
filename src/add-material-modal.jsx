@@ -1,4 +1,5 @@
 import {
+  Autocomplete,
   Button,
   Checkbox,
   Group,
@@ -13,7 +14,7 @@ import { ClockIcon } from "@phosphor-icons/react";
 
 import { createBorder } from "./theme.js";
 
-export default function AddMaterialModal({ isOpened, onClose }) {
+export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
   const form = useForm({
     initialValues: {
       courseName: "",
@@ -59,7 +60,8 @@ export default function AddMaterialModal({ isOpened, onClose }) {
     >
       <form noValidate onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>
-          <TextInput
+          <Autocomplete
+            data={courseNames}
             label="course name"
             required
             {...form.getInputProps("courseName")}

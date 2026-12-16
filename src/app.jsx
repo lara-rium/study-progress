@@ -265,7 +265,11 @@ export default function App() {
           </Container>
         </AppShell.Footer>
       </AppShell>
-      <AddMaterialModal isOpened={isModalOpened} onClose={close} />
+      <AddMaterialModal
+        courseNames={courseNames}
+        isOpened={isModalOpened}
+        onClose={close}
+      />
     </MantineProvider>
   );
 }
