@@ -10,7 +10,6 @@ import {
 } from "@mantine/core";
 import { TimePicker } from "@mantine/dates";
 import { isNotEmpty, useForm } from "@mantine/form";
-import { ClockIcon } from "@phosphor-icons/react";
 
 import { createBorder } from "./theme.js";
 
@@ -66,20 +65,22 @@ export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
             required
             {...form.getInputProps("courseName")}
           />
-          <NumberInput
-            allowDecimal={false}
-            allowNegative={false}
-            label="course week"
-            required
-            {...form.getInputProps("courseWeek")}
-          />
-          <NumberInput
-            allowDecimal={false}
-            allowNegative={false}
-            label="material index"
-            required
-            {...form.getInputProps("materialIndex")}
-          />
+          <Group align="flex-start" grow>
+            <NumberInput
+              allowDecimal={false}
+              allowNegative={false}
+              label="course week"
+              required
+              {...form.getInputProps("courseWeek")}
+            />
+            <NumberInput
+              allowDecimal={false}
+              allowNegative={false}
+              label="material index"
+              required
+              {...form.getInputProps("materialIndex")}
+            />
+          </Group>
           <TextInput
             label="material name"
             required
@@ -93,12 +94,13 @@ export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
             label="material audio link"
             {...form.getInputProps("materialAudioLink")}
           />
-          <Group>
+          <Group align="last baseline">
             <TimePicker
               flex={1}
               hoursInputLabel="hours"
-              leftSection={<ClockIcon aria-hidden />}
+              label="material duration"
               minutesInputLabel="minutes"
+              required
               type="duration"
               {...form.getInputProps("duration")}
             />
