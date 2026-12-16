@@ -46,8 +46,8 @@ export default function App() {
     ...new Set(materials?.map((material) => material.course_code)),
   ];
   const courseWeeks = [
-    ...new Set(materials?.map((material) => String(material.course_week))),
-  ];
+    ...new Set(materials?.map((material) => material.course_week)),
+  ].toSorted((firstWeek, secondWeek) => firstWeek - secondWeek);
   const filteredMaterials = materials?.filter((material) =>
     matchesFilters(material, {
       onlyListenable,
@@ -142,7 +142,7 @@ export default function App() {
                       {courseWeeks.map((courseWeek) => (
                         <Chip
                           key={courseWeek}
-                          value={courseWeek}
+                          value={String(courseWeek)}
                           variant="outline"
                         >
                           {courseWeek}
