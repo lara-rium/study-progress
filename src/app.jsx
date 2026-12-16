@@ -13,6 +13,7 @@ import {
   MantineProvider,
   Paper,
   Progress,
+  ScrollArea,
   Stack,
   Switch,
   Text,
@@ -61,122 +62,128 @@ export default function App() {
     <MantineProvider forceColorScheme="light" theme={theme}>
       <AppShell footer={{ height: 76 }}>
         <AppShell.Main>
-          <Container py="xl">
-            <Stack gap="xl">
-              <Title ta="center">study progress</Title>
-              <Divider />
-              <Stack gap="sm">
-                <Group justify="space-between">
-                  <ComboboxPopover
-                    data={courseNames}
-                    multiple
-                    onChange={setSelectedCourses}
-                    value={selectedCourses}
-                  >
-                    <ComboboxPopover.Target>
-                      <Button
-                        color={selectedCourses.length > 0 ? "violet" : "gray.1"}
-                        rightSection={<Combobox.Chevron color="currentColor" />}
-                      >
-                        courses
-                      </Button>
-                    </ComboboxPopover.Target>
-                  </ComboboxPopover>
-                  <Group>
-                    <Switch
-                      checked={onlyRequired}
-                      label="required"
-                      onChange={toggleRequired}
-                    />
-                    <Switch
-                      checked={onlyListenable}
-                      label="listenable"
-                      onChange={toggleListenable}
-                    />
-                  </Group>
-                </Group>
-                <Group gap="xs">
-                  <Text>week</Text>
-                  <Chip.Group
-                    multiple
-                    onChange={setSelectedWeeks}
-                    value={selectedWeeks}
-                  >
-                    {courseWeeks.map((courseWeek) => (
-                      <Chip key={courseWeek} value={courseWeek}>
-                        {courseWeek}
-                      </Chip>
-                    ))}
-                  </Chip.Group>
-                </Group>
-              </Stack>
-              <Stack>
-                {filteredMaterials?.map((material) => (
-                  <Paper key={material.identifier} p="md" shadow="sm">
-                    <Group>
-                      <Text c="dimmed" size="sm">
-                        {material.course_name} {material.course_week}.
-                        {material.material_index}
-                      </Text>
-                      <Text>{material.material_name}</Text>
-                      <Group gap="xs" ml="auto">
-                        {!material.is_optional && (
-                          <Tooltip label="required">
-                            <AsteriskIcon
-                              aria-label="required"
-                              color="var(--mantine-color-dimmed)"
-                            />
-                          </Tooltip>
-                        )}
-                        {Boolean(material.is_listenable) && (
-                          <Tooltip label="listenable">
-                            <HeadphonesIcon
-                              aria-label="listenable"
-                              color="var(--mantine-color-dimmed)"
-                            />
-                          </Tooltip>
-                        )}
-                        <Text c="dimmed" pos="relative" size="sm">
-                          <Box aria-hidden component="span" opacity={0}>
-                            00:00 of 00:00
-                          </Box>
-                          <Center component="span" inset={0} pos="absolute">
-                            {formatMinutes(material.done_minutes)} of{" "}
-                            {formatMinutes(material.duration_minutes)}
-                          </Center>
-                        </Text>
-                        <ActionIcon
-                          aria-label={`open ${material.material_name}`}
-                          radius="xl"
-                          variant="outline"
-                          {...(material.material_link
-                            ? {
-                                component: "a",
-                                href: material.material_link,
-                                rel: "noreferrer",
-                                target: "_blank",
-                              }
-                            : { disabled: true })}
+          <ScrollArea>
+            <Container py="xl">
+              <Stack gap="xl">
+                <Title ta="center">study progress</Title>
+                <Divider />
+                <Stack gap="sm">
+                  <Group justify="space-between">
+                    <ComboboxPopover
+                      data={courseNames}
+                      multiple
+                      onChange={setSelectedCourses}
+                      value={selectedCourses}
+                    >
+                      <ComboboxPopover.Target>
+                        <Button
+                          color={
+                            selectedCourses.length > 0 ? "violet" : "gray.1"
+                          }
+                          rightSection={
+                            <Combobox.Chevron color="currentColor" />
+                          }
                         >
-                          <LinkSimpleIcon aria-hidden />
-                        </ActionIcon>
-                      </Group>
+                          courses
+                        </Button>
+                      </ComboboxPopover.Target>
+                    </ComboboxPopover>
+                    <Group>
+                      <Switch
+                        checked={onlyRequired}
+                        label="required"
+                        onChange={toggleRequired}
+                      />
+                      <Switch
+                        checked={onlyListenable}
+                        label="listenable"
+                        onChange={toggleListenable}
+                      />
                     </Group>
-                  </Paper>
-                ))}
+                  </Group>
+                  <Group gap="xs">
+                    <Text>week</Text>
+                    <Chip.Group
+                      multiple
+                      onChange={setSelectedWeeks}
+                      value={selectedWeeks}
+                    >
+                      {courseWeeks.map((courseWeek) => (
+                        <Chip key={courseWeek} value={courseWeek}>
+                          {courseWeek}
+                        </Chip>
+                      ))}
+                    </Chip.Group>
+                  </Group>
+                </Stack>
+                <Stack>
+                  {filteredMaterials?.map((material) => (
+                    <Paper key={material.identifier} p="md" shadow="sm">
+                      <Group>
+                        <Text c="dimmed" size="sm">
+                          {material.course_name} {material.course_week}.
+                          {material.material_index}
+                        </Text>
+                        <Text>{material.material_name}</Text>
+                        <Group gap="xs" ml="auto">
+                          {!material.is_optional && (
+                            <Tooltip label="required">
+                              <AsteriskIcon
+                                aria-label="required"
+                                color="var(--mantine-color-dimmed)"
+                              />
+                            </Tooltip>
+                          )}
+                          {Boolean(material.is_listenable) && (
+                            <Tooltip label="listenable">
+                              <HeadphonesIcon
+                                aria-label="listenable"
+                                color="var(--mantine-color-dimmed)"
+                              />
+                            </Tooltip>
+                          )}
+                          <Text c="dimmed" pos="relative" size="sm">
+                            <Box aria-hidden component="span" opacity={0}>
+                              00:00 of 00:00
+                            </Box>
+                            <Center component="span" inset={0} pos="absolute">
+                              {formatMinutes(material.done_minutes)} of{" "}
+                              {formatMinutes(material.duration_minutes)}
+                            </Center>
+                          </Text>
+                          <ActionIcon
+                            aria-label={`open ${material.material_name}`}
+                            radius="xl"
+                            variant="outline"
+                            {...(material.material_link
+                              ? {
+                                  component: "a",
+                                  href: material.material_link,
+                                  rel: "noreferrer",
+                                  target: "_blank",
+                                }
+                              : { disabled: true })}
+                          >
+                            <LinkSimpleIcon aria-hidden />
+                          </ActionIcon>
+                        </Group>
+                      </Group>
+                    </Paper>
+                  ))}
+                </Stack>
+                <Button
+                  leftSection={
+                    <PlusIcon aria-hidden size="1.25em" weight="bold" />
+                  }
+                  onClick={open}
+                  variant="light"
+                  w="fit-content"
+                >
+                  add material
+                </Button>
               </Stack>
-              <Button
-                leftSection={
-                  <PlusIcon aria-hidden size="1.25em" weight="bold" />
-                }
-                onClick={open}
-                variant="light"
-                w="fit-content"
-              >
-                add material
-              </Button>
-            </Stack>
-          </Container>
+            </Container>
+          </ScrollArea>
         </AppShell.Main>
         <AppShell.Footer py="md">
           <Container>
