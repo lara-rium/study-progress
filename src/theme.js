@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Checkbox,
   darken,
   DEFAULT_THEME,
   lighten,
@@ -23,6 +24,16 @@ export default {
         disabled &&
         variant === "outline" && {
           root: { background: "transparent", borderColor: "currentColor" },
+        },
+    }),
+    Checkbox: Checkbox.extend({
+      styles: (_currentTheme, { checked }) =>
+        !checked && {
+          icon: {
+            color: "var(--mantine-color-dimmed)",
+            opacity: 1,
+            transform: "none",
+          },
         },
     }),
     TooltipFloating: TooltipFloating.extend({

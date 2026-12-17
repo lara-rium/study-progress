@@ -20,6 +20,9 @@ import {
 import { clamp, useDisclosure, useFetch } from "@mantine/hooks";
 import {
   AsteriskIcon,
+  BooksIcon,
+  CalendarBlankIcon,
+  ClockCountdownIcon,
   HeadphonesIcon,
   LinkSimpleIcon,
   MinusIcon,
@@ -110,10 +113,11 @@ export default function App() {
                       <ComboboxPopover.Target>
                         <Button
                           flex={1}
-                          justify="space-between"
+                          leftSection={<BooksIcon aria-hidden />}
                           rightSection={
                             <Combobox.Chevron color="currentColor" />
                           }
+                          styles={{ label: { marginInlineEnd: "auto" } }}
                           variant={
                             selectedCourses.length > 0 ? "outline" : "default"
                           }
@@ -125,18 +129,21 @@ export default function App() {
                     <Group>
                       <Checkbox
                         checked={onlyRequired}
+                        icon={AsteriskIcon}
                         label="required"
                         onChange={toggleRequired}
                         variant="outline"
                       />
                       <Checkbox
                         checked={onlyListenable}
+                        icon={HeadphonesIcon}
                         label="listenable"
                         onChange={toggleListenable}
                         variant="outline"
                       />
                       <Checkbox
                         checked={onlyUnfinished}
+                        icon={ClockCountdownIcon}
                         label="unfinished"
                         onChange={toggleUnfinished}
                         variant="outline"
@@ -144,7 +151,10 @@ export default function App() {
                     </Group>
                   </Group>
                   <Group gap="xs">
-                    <Text>week</Text>
+                    <Group gap={4}>
+                      <CalendarBlankIcon aria-hidden />
+                      <Text>week</Text>
+                    </Group>
                     <Chip.Group
                       multiple
                       onChange={setSelectedWeeks}

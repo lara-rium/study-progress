@@ -10,6 +10,17 @@ import {
 } from "@mantine/core";
 import { TimePicker } from "@mantine/dates";
 import { isNotEmpty, useForm } from "@mantine/form";
+import {
+  BookOpenTextIcon,
+  BooksIcon,
+  CalendarBlankIcon,
+  CheckIcon,
+  ClockIcon,
+  HeadphonesIcon,
+  LinkSimpleIcon,
+  ListNumbersIcon,
+  QuestionMarkIcon,
+} from "@phosphor-icons/react";
 
 import { createBorder } from "./theme.js";
 
@@ -62,6 +73,7 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
           <Autocomplete
             data={courseCodes}
             label="course code"
+            leftSection={<BooksIcon aria-hidden />}
             required
             {...form.getInputProps("courseCode")}
           />
@@ -70,19 +82,22 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
               allowDecimal={false}
               allowNegative={false}
               label="course week"
+              leftSection={<CalendarBlankIcon aria-hidden />}
               required
               {...form.getInputProps("courseWeek")}
             />
             <NumberInput
               allowDecimal={false}
               allowNegative={false}
-              label="material index"
+              label="material number"
+              leftSection={<ListNumbersIcon aria-hidden />}
               required
               {...form.getInputProps("materialIndex")}
             />
           </Group>
           <TextInput
             label="material name"
+            leftSection={<BookOpenTextIcon aria-hidden />}
             required
             {...form.getInputProps("materialName")}
           />
@@ -91,12 +106,14 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
               flex={1}
               hoursInputLabel="hours"
               label="material duration"
+              leftSection={<ClockIcon aria-hidden />}
               minutesInputLabel="minutes"
               required
               type="duration"
               {...form.getInputProps("duration")}
             />
             <Checkbox
+              icon={QuestionMarkIcon}
               label="optional"
               mt="xl"
               variant="outline"
@@ -105,13 +122,19 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
           </Group>
           <TextInput
             label="material link"
+            leftSection={<LinkSimpleIcon aria-hidden />}
             {...form.getInputProps("materialLink")}
           />
           <TextInput
             label="material audio link"
+            leftSection={<HeadphonesIcon aria-hidden />}
             {...form.getInputProps("materialAudioLink")}
           />
-          <Button type="submit" variant="outline">
+          <Button
+            leftSection={<CheckIcon aria-hidden size="1.25em" weight="bold" />}
+            type="submit"
+            variant="outline"
+          >
             save
           </Button>
         </Stack>
