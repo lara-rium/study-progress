@@ -17,9 +17,6 @@ import {
 
 import formatMinutes from "./format-minutes.js";
 
-// Renders a single study material row with its progress border, duration stepper, and external links.
-// Extracted from App so src/app.jsx stays under ESLint's max-lines limit.
-// Receives material (row from D1), onEdit (opens the modal prefilled for this material), and onUpdateDoneMinutes (callback to persist delta minutes).
 export default function MaterialCard({
   material,
   onEdit,
@@ -123,7 +120,6 @@ export default function MaterialCard({
   );
 }
 
-// Builds anchor props when a URL exists, or disables the ActionIcon when empty.
 function createLinkProperties(link) {
   return link
     ? { component: "a", href: link, rel: "noreferrer", target: "_blank" }

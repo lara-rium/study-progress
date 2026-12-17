@@ -1,8 +1,6 @@
 import { useDisclosure } from "@mantine/hooks";
 import { useState } from "react";
 
-// Manages filter states and derives unique course codes, sorted weeks, and filtered materials.
-// Extracted from App to satisfy ESLint's max-statements limit without suppressing the rule.
 export default function useMaterialFilters(materials) {
   const [onlyListenable, { toggle: toggleListenable }] = useDisclosure();
   const [onlyRequired, { toggle: toggleRequired }] = useDisclosure();
@@ -43,8 +41,6 @@ export default function useMaterialFilters(materials) {
   };
 }
 
-// Returns true when a material satisfies all active filter controls.
-// Evaluates each filter via small helpers and Array.prototype.every to stay within ESLint's statement and expression-complexity limits.
 function doesMatchFilters(material, filters) {
   return [
     doesMatchSelection(filters.selectedCourses, material.courseCode),
@@ -61,12 +57,10 @@ function doesMatchFilters(material, filters) {
   ].every(Boolean);
 }
 
-// Passes all items when no chips/courses are chosen, otherwise requires membership in selectedValues.
 function doesMatchSelection(selectedValues, value) {
   return selectedValues.length === 0 || selectedValues.includes(value);
 }
 
-// Passes unconditionally when a toggle filter is off, otherwise requires isSatisfied to be true.
 function doesMatchToggle(isEnabled, isSatisfied) {
   return !isEnabled || isSatisfied;
 }

@@ -33,7 +33,6 @@ import useMaterialFilters from "./use-material-filters.js";
 
 export default function App() {
   const { data: materials, refetch } = useFetch("/api/materials");
-  // Filter state and derived lists live in useMaterialFilters so App stays under ESLint's max-statements limit.
   const {
     courseCodes,
     courseWeeks,
