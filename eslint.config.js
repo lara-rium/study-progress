@@ -133,6 +133,7 @@ export default defineConfig([
       "package-json/require-contributors": "off",
       "package-json/require-cpu": "off",
       "package-json/require-description": "off",
+      "package-json/require-devEngines": "off",
       "package-json/require-directories": "off",
       "package-json/require-exports": "off",
       "package-json/require-files": "off",
