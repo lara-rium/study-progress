@@ -13,10 +13,10 @@ import { isNotEmpty, useForm } from "@mantine/form";
 
 import { createBorder } from "./theme.js";
 
-export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
+export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
   const form = useForm({
     initialValues: {
-      courseName: "",
+      courseCode: "",
       courseWeek: "",
       duration: "",
       isOptional: false,
@@ -26,7 +26,7 @@ export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
       materialName: "",
     },
     validate: {
-      courseName: isNotEmpty("required"),
+      courseCode: isNotEmpty("required"),
       courseWeek: isNotEmpty("required"),
       duration: isNotEmpty("required"),
       materialIndex: isNotEmpty("required"),
@@ -60,10 +60,10 @@ export default function AddMaterialModal({ courseNames, isOpened, onClose }) {
       <form noValidate onSubmit={form.onSubmit(handleSubmit)}>
         <Stack>
           <Autocomplete
-            data={courseNames}
-            label="course name"
+            data={courseCodes}
+            label="course code"
             required
-            {...form.getInputProps("courseName")}
+            {...form.getInputProps("courseCode")}
           />
           <Group align="flex-start" grow>
             <NumberInput

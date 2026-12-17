@@ -24,10 +24,10 @@ async function createMaterial(request, environment) {
   const material = await request.json();
 
   await environment.DATABASE.prepare(
-    "insert into materials (course_name, course_week, done_minutes, duration_minutes, is_optional, material_audio_link, material_index, material_link, material_name) values (?, ?, 0, ?, ?, ?, ?, ?, ?)",
+    "insert into materials (course_code, course_week, done_minutes, duration_minutes, is_optional, material_audio_link, material_index, material_link, material_name) values (?, ?, 0, ?, ?, ?, ?, ?, ?)",
   )
     .bind(
-      material.courseName,
+      material.courseCode,
       material.courseWeek,
       material.durationMinutes,
       Number(material.isOptional),
@@ -43,7 +43,7 @@ async function createMaterial(request, environment) {
 
 async function getMaterials(environment) {
   const { results } = await environment.DATABASE.prepare(
-    "select * from materials order by course_name collate nocase, course_week, material_index, material_name collate nocase",
+    "select * from materials order by course_code collate nocase, course_week, material_index, material_name collate nocase",
   ).all();
 
   return Response.json(results);

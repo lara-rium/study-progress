@@ -42,8 +42,8 @@ export default function App() {
   const [selectedCourses, setSelectedCourses] = useState([]);
   const [selectedWeeks, setSelectedWeeks] = useState([]);
 
-  const courseNames = [
-    ...new Set(materials?.map((material) => material.course_name)),
+  const courseCodes = [
+    ...new Set(materials?.map((material) => material.course_code)),
   ];
   const courseWeeks = [
     ...new Set(materials?.map((material) => String(material.course_week))),
@@ -91,7 +91,7 @@ export default function App() {
                 <Stack gap="sm">
                   <Group>
                     <ComboboxPopover
-                      data={courseNames}
+                      data={courseCodes}
                       multiple
                       onChange={setSelectedCourses}
                       value={selectedCourses}
@@ -160,7 +160,7 @@ export default function App() {
                     >
                       <Group>
                         <Text c="dimmed" size="sm">
-                          {material.course_name} {material.course_week}.
+                          {material.course_code} {material.course_week}.
                           {material.material_index}
                         </Text>
                         <Group gap="xs">
@@ -271,7 +271,7 @@ export default function App() {
         </AppShell.Footer>
       </AppShell>
       <AddMaterialModal
-        courseNames={courseNames}
+        courseCodes={courseCodes}
         isOpened={isModalOpened}
         onClose={close}
       />
@@ -330,7 +330,7 @@ function matchesFilters(
 ) {
   if (
     selectedCourses.length > 0 &&
-    !selectedCourses.includes(material.course_name)
+    !selectedCourses.includes(material.course_code)
   ) {
     return false;
   }
