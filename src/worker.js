@@ -1,30 +1,50 @@
 import { betterAuth } from "better-auth";
+import { and, eq, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/d1";
+import {
+  customType,
+  integer,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
+import { Hono } from "hono";
 
-export default {
-  async fetch(request, environment) {
-    const { pathname } = new URL(request.url);
+const nullableText = customType({
+  dataType: () => "text",
+  toDriver: (value) => (value === "" ? null : value),
+});
 
-    if (pathname.startsWith("/api/auth/")) {
-      return createAuthentication(environment).handler(request);
-    }
+const materialsTable = sqliteTable("materials", {
+  courseCode: text().notNull(),
+  courseWeek: integer().notNull(),
+  doneMinutes: integer().notNull(),
+  durationMinutes: integer().notNull(),
+  identifier: integer().primaryKey({ autoIncrement: true }),
+  isOptional: integer({ mode: "boolean" }).notNull(),
+  materialAudioLink: nullableText(),
+  materialIndex: integer().notNull(),
+  materialLink: nullableText(),
+  materialName: text().notNull(),
+  userIdentifier: text(),
+});
 
-    const session = await createAuthentication(environment).api.getSession({
-      headers: request.headers,
-    });
+const worker = new Hono();
 
-    if (!session) {
-      return new Response(null, { status: 401 });
-    }
+worker.all("/api/auth/*", (context) =>
+  createAuthentication(context.env).handler(context.req.raw),
+);
 
-    return handleMaterialsRequest(request, environment, {
-      pathname,
-      userIdentifier: session.user.id,
-    });
-  },
-};
+worker.use("/api/materials/*", prepareMaterialsContext);
+worker.get("/api/materials", getMaterials);
+worker.post("/api/materials", createMaterial);
+worker.patch("/api/materials/:identifier", updateMaterial);
+worker.delete("/api/materials/:identifier", deleteMaterial);
+
+export default worker;
 
 function createAuthentication(environment) {
   return betterAuth({
+    baseURL: environment.BETTER_AUTH_URL,
     database: environment.DATABASE,
     secret: environment.BETTER_AUTH_SECRET,
     socialProviders: {
@@ -36,74 +56,90 @@ function createAuthentication(environment) {
   });
 }
 
-async function createMaterial(request, environment, userIdentifier) {
-  const material = await request.json();
+async function createMaterial(context) {
+  const material = await context.req.json();
 
-  await environment.DATABASE.prepare(
-    "insert into materials (course_code, course_week, done_minutes, duration_minutes, is_optional, material_audio_link, material_index, material_link, material_name, user_identifier) values (?, ?, 0, ?, ?, ?, ?, ?, ?, ?)",
-  )
-    .bind(
-      material.courseCode,
-      material.courseWeek,
-      material.durationMinutes,
-      Number(material.isOptional),
-      material.materialAudioLink || null,
-      material.materialIndex,
-      material.materialLink || null,
-      material.materialName,
-      userIdentifier,
-    )
-    .run();
+  await context
+    .get("database")
+    .insert(materialsTable)
+    .values({
+      ...material,
+      doneMinutes: 0,
+      userIdentifier: context.get("userIdentifier"),
+    });
 
-  return new Response(null, { status: 201 });
+  return context.body(null, 201);
 }
 
-async function getMaterials(environment, userIdentifier) {
-  const { results } = await environment.DATABASE.prepare(
-    "select * from materials where user_identifier = ? order by course_code collate nocase, course_week, material_index, material_name collate nocase",
-  )
-    .bind(userIdentifier)
-    .all();
+async function deleteMaterial(context) {
+  await context
+    .get("database")
+    .delete(materialsTable)
+    .where(matchMaterial(context));
 
-  return Response.json(results);
+  return context.body(null, 204);
 }
 
-// Routes authenticated /api/materials requests so fetch stays under ESLint's max-statements limit.
-// Receives the request, Worker environment, and an object with pathname and userIdentifier (kept to 3 params for max-params).
-function handleMaterialsRequest(
-  request,
-  environment,
-  { pathname, userIdentifier },
-) {
-  if (pathname === "/api/materials" && request.method === "GET") {
-    return getMaterials(environment, userIdentifier);
-  }
+async function getMaterials(context) {
+  const results = await context
+    .get("database")
+    .select()
+    .from(materialsTable)
+    .where(eq(materialsTable.userIdentifier, context.get("userIdentifier")))
+    .orderBy(
+      sql`${materialsTable.courseCode} collate nocase`,
+      materialsTable.courseWeek,
+      materialsTable.materialIndex,
+      sql`${materialsTable.materialName} collate nocase`,
+    );
 
-  if (pathname === "/api/materials" && request.method === "POST") {
-    return createMaterial(request, environment, userIdentifier);
-  }
-
-  if (pathname.startsWith("/api/materials/") && request.method === "PATCH") {
-    const identifier = Number(pathname.split("/").at(-1));
-
-    return updateMaterial(request, environment, { identifier, userIdentifier });
-  }
-
-  return new Response(null, { status: 404 });
+  return context.json(results);
 }
 
-async function updateMaterial(
-  request,
-  environment,
-  { identifier, userIdentifier },
-) {
-  const { doneMinutes } = await request.json();
+function matchMaterial(context) {
+  const identifier = Number(context.req.param("identifier"));
+  const userIdentifier = context.get("userIdentifier");
 
-  await environment.DATABASE.prepare(
-    "update materials set done_minutes = ? where identifier = ? and user_identifier = ?",
-  )
-    .bind(doneMinutes, identifier, userIdentifier)
-    .run();
+  return and(
+    eq(materialsTable.identifier, identifier),
+    eq(materialsTable.userIdentifier, userIdentifier),
+  );
+}
 
-  return new Response(null, { status: 204 });
+async function prepareMaterialsContext(context, next) {
+  const session = await createAuthentication(context.env).api.getSession({
+    headers: context.req.raw.headers,
+  });
+
+  if (!session) {
+    return context.body(null, 401);
+  }
+
+  context.set(
+    "database",
+    drizzle(context.env.DATABASE, { casing: "snake_case" }),
+  );
+  context.set("userIdentifier", session.user.id);
+
+  return next();
+}
+
+async function updateMaterial(context) {
+  const changes = await context.req.json();
+
+  delete changes.identifier;
+  delete changes.userIdentifier;
+
+  await context
+    .get("database")
+    .update(materialsTable)
+    .set({
+      ...changes,
+      ...("durationMinutes" in changes && {
+        doneMinutes: sql`min(${materialsTable.doneMinutes}, ${changes.durationMinutes})`,
+      }),
+    })
+    .where(matchMaterial(context));
+
+  return context.body(null, 204);
 }

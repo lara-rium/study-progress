@@ -3,13 +3,13 @@ import {
   Button,
   Checkbox,
   Group,
-  Modal,
   NumberInput,
   Stack,
   TextInput,
 } from "@mantine/core";
 import { TimePicker } from "@mantine/dates";
 import { isNotEmpty, useForm } from "@mantine/form";
+import { modals } from "@mantine/modals";
 import {
   BookOpenTextIcon,
   BooksIcon,
@@ -20,22 +20,14 @@ import {
   LinkSimpleIcon,
   ListNumbersIcon,
   QuestionMarkIcon,
+  TrashIcon,
 } from "@phosphor-icons/react";
 
-import { createBorder } from "./theme.js";
+import formatMinutes from "./format-minutes.js";
 
-export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
+export default function AddMaterialModal({ courseCodes, material, onSaved }) {
   const form = useForm({
-    initialValues: {
-      courseCode: "",
-      courseWeek: "",
-      duration: "",
-      isOptional: false,
-      materialAudioLink: "",
-      materialIndex: "",
-      materialLink: "",
-      materialName: "",
-    },
+    initialValues: createInitialValues(material),
     validate: {
       courseCode: isNotEmpty("Required"),
       courseWeek: isNotEmpty("Required"),
@@ -45,91 +37,109 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
     },
   });
 
+  async function handleDelete() {
+    await fetch(`/api/materials/${material.identifier}`, { method: "DELETE" });
+
+    await onSaved();
+    modals.closeAll();
+  }
+
   async function handleSubmit({ duration, ...otherFields }) {
     const [durationHours, durationMinutes] = duration.split(":").map(Number);
+    const endpoint = material
+      ? `/api/materials/${material.identifier}`
+      : "/api/materials";
+    const method = material ? "PATCH" : "POST";
 
-    await fetch("/api/materials", {
+    await fetch(endpoint, {
       body: JSON.stringify({
         ...otherFields,
         durationMinutes: durationHours * 60 + durationMinutes,
       }),
       headers: { "Content-Type": "application/json" },
-      method: "POST",
+      method,
     });
 
-    form.reset();
-    onClose();
+    await onSaved();
+    modals.closeAll();
   }
 
   return (
-    <Modal
-      onClose={onClose}
-      opened={isOpened}
-      styles={{ content: createBorder() }}
-      title="Add material"
-    >
-      <form noValidate onSubmit={form.onSubmit(handleSubmit)}>
-        <Stack>
-          <Autocomplete
-            data={courseCodes}
-            label="Course code"
-            leftSection={<BooksIcon aria-hidden />}
+    <form noValidate onSubmit={form.onSubmit(handleSubmit)}>
+      <Stack>
+        <Autocomplete
+          data={courseCodes}
+          label="Course code"
+          leftSection={<BooksIcon aria-hidden />}
+          required
+          {...form.getInputProps("courseCode")}
+        />
+        <Group align="flex-start" grow>
+          <NumberInput
+            allowDecimal={false}
+            allowNegative={false}
+            label="Course week"
+            leftSection={<CalendarBlankIcon aria-hidden />}
             required
-            {...form.getInputProps("courseCode")}
+            {...form.getInputProps("courseWeek")}
           />
-          <Group align="flex-start" grow>
-            <NumberInput
-              allowDecimal={false}
-              allowNegative={false}
-              label="Course week"
-              leftSection={<CalendarBlankIcon aria-hidden />}
-              required
-              {...form.getInputProps("courseWeek")}
-            />
-            <NumberInput
-              allowDecimal={false}
-              allowNegative={false}
-              label="Material number"
-              leftSection={<ListNumbersIcon aria-hidden />}
-              required
-              {...form.getInputProps("materialIndex")}
-            />
-          </Group>
-          <TextInput
-            label="Material name"
-            leftSection={<BookOpenTextIcon aria-hidden />}
+          <NumberInput
+            allowDecimal={false}
+            allowNegative={false}
+            label="Material number"
+            leftSection={<ListNumbersIcon aria-hidden />}
             required
-            {...form.getInputProps("materialName")}
+            {...form.getInputProps("materialIndex")}
           />
-          <Group align="flex-start">
-            <TimePicker
-              flex={1}
-              hoursInputLabel="Hours"
-              label="Material duration"
-              leftSection={<ClockIcon aria-hidden />}
-              minutesInputLabel="Minutes"
-              required
-              type="duration"
-              {...form.getInputProps("duration")}
-            />
-            <Checkbox
-              icon={QuestionMarkIcon}
-              label="Optional"
-              mt="xl"
+        </Group>
+        <TextInput
+          label="Material name"
+          leftSection={<BookOpenTextIcon aria-hidden />}
+          required
+          {...form.getInputProps("materialName")}
+        />
+        <Group align="flex-start">
+          <TimePicker
+            flex={1}
+            hoursInputLabel="Hours"
+            label="Material duration"
+            leftSection={<ClockIcon aria-hidden />}
+            minutesInputLabel="Minutes"
+            required
+            type="duration"
+            {...form.getInputProps("duration")}
+          />
+          <Checkbox
+            icon={QuestionMarkIcon}
+            label="Optional"
+            mt="xl"
+            variant="outline"
+            {...form.getInputProps("isOptional", { type: "checkbox" })}
+          />
+        </Group>
+        <TextInput
+          label="Material link"
+          leftSection={<LinkSimpleIcon aria-hidden />}
+          {...form.getInputProps("materialLink")}
+        />
+        <TextInput
+          label="Material audio link"
+          leftSection={<HeadphonesIcon aria-hidden />}
+          {...form.getInputProps("materialAudioLink")}
+        />
+        <Group grow>
+          {material && (
+            <Button
+              color="red"
+              leftSection={
+                <TrashIcon aria-hidden size="1.25em" weight="bold" />
+              }
+              onClick={handleDelete}
               variant="outline"
-              {...form.getInputProps("isOptional", { type: "checkbox" })}
-            />
-          </Group>
-          <TextInput
-            label="Material link"
-            leftSection={<LinkSimpleIcon aria-hidden />}
-            {...form.getInputProps("materialLink")}
-          />
-          <TextInput
-            label="Material audio link"
-            leftSection={<HeadphonesIcon aria-hidden />}
-            {...form.getInputProps("materialAudioLink")}
-          />
+            >
+              Delete
+            </Button>
+          )}
           <Button
             leftSection={<CheckIcon aria-hidden size="1.25em" weight="bold" />}
             type="submit"
@@ -137,8 +147,30 @@ export default function AddMaterialModal({ courseCodes, isOpened, onClose }) {
           >
             Save
           </Button>
-        </Stack>
-      </form>
-    </Modal>
+        </Group>
+      </Stack>
+    </form>
   );
+}
+
+function createInitialValues(material) {
+  if (!material) {
+    return {
+      courseCode: "",
+      courseWeek: "",
+      duration: "",
+      isOptional: false,
+      materialAudioLink: "",
+      materialIndex: "",
+      materialLink: "",
+      materialName: "",
+    };
+  }
+
+  return {
+    ...material,
+    duration: formatMinutes(material.durationMinutes),
+    materialAudioLink: material.materialAudioLink ?? "",
+    materialLink: material.materialLink ?? "",
+  };
 }

@@ -10,6 +10,7 @@ export default defineConfig({
     entrypoint: "./src/worker.js",
     env: {
       BETTER_AUTH_SECRET: bindings.secret(),
+      BETTER_AUTH_URL: bindings.secret(),
       DATABASE: bindings.d1({
         id: "00000000-0000-4000-8000-000000000000",
         name: "study-progress",

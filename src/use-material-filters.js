@@ -11,10 +11,10 @@ export default function useMaterialFilters(materials) {
   const [selectedWeeks, setSelectedWeeks] = useState([]);
 
   const courseCodes = [
-    ...new Set(materials?.map((material) => material.course_code)),
+    ...new Set(materials?.map((material) => material.courseCode)),
   ];
   const courseWeeks = [
-    ...new Set(materials?.map((material) => material.course_week)),
+    ...new Set(materials?.map((material) => material.courseWeek)),
   ].toSorted((firstWeek, secondWeek) => firstWeek - secondWeek);
   const filteredMaterials = materials?.filter((material) =>
     doesMatchFilters(material, {
@@ -47,16 +47,16 @@ export default function useMaterialFilters(materials) {
 // Evaluates each filter via small helpers and Array.prototype.every to stay within ESLint's statement and expression-complexity limits.
 function doesMatchFilters(material, filters) {
   return [
-    doesMatchSelection(filters.selectedCourses, material.course_code),
-    doesMatchSelection(filters.selectedWeeks, String(material.course_week)),
+    doesMatchSelection(filters.selectedCourses, material.courseCode),
+    doesMatchSelection(filters.selectedWeeks, String(material.courseWeek)),
     doesMatchToggle(
       filters.onlyListenable,
-      Boolean(material.material_audio_link),
+      Boolean(material.materialAudioLink),
     ),
-    doesMatchToggle(filters.onlyRequired, !material.is_optional),
+    doesMatchToggle(filters.onlyRequired, !material.isOptional),
     doesMatchToggle(
       filters.onlyUnfinished,
-      material.done_minutes < material.duration_minutes,
+      material.doneMinutes < material.durationMinutes,
     ),
   ].every(Boolean);
 }

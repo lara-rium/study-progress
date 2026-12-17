@@ -11,6 +11,7 @@ import {
   HeadphonesIcon,
   LinkSimpleIcon,
   MinusIcon,
+  PencilSimpleIcon,
   PlusIcon,
 } from "@phosphor-icons/react";
 
@@ -18,15 +19,19 @@ import formatMinutes from "./format-minutes.js";
 
 // Renders a single study material row with its progress border, duration stepper, and external links.
 // Extracted from App so src/app.jsx stays under ESLint's max-lines limit.
-// Receives material (row from D1) and onUpdateDoneMinutes (callback to persist delta minutes).
-export default function MaterialCard({ material, onUpdateDoneMinutes }) {
+// Receives material (row from D1), onEdit (opens the modal prefilled for this material), and onUpdateDoneMinutes (callback to persist delta minutes).
+export default function MaterialCard({
+  material,
+  onEdit,
+  onUpdateDoneMinutes,
+}) {
   return (
     <Progress.Root h="auto" p="1px 1px 3px">
       <Progress.Section
         aria-hidden
         inset={0}
         pos="absolute"
-        value={(material.done_minutes / material.duration_minutes) * 100}
+        value={(material.doneMinutes / material.durationMinutes) * 100}
         withAria={false}
       />
       <Paper
@@ -37,12 +42,11 @@ export default function MaterialCard({ material, onUpdateDoneMinutes }) {
       >
         <Group>
           <Text c="dimmed" size="sm">
-            {material.course_code} {material.course_week}.
-            {material.material_index}
+            {material.courseCode} {material.courseWeek}.{material.materialIndex}
           </Text>
           <Group gap="xs">
-            <Text>{material.material_name}</Text>
-            {!material.is_optional && (
+            <Text>{material.materialName}</Text>
+            {!material.isOptional && (
               <Tooltip.Floating label="Required">
                 <AsteriskIcon
                   aria-label="Required"
@@ -55,8 +59,8 @@ export default function MaterialCard({ material, onUpdateDoneMinutes }) {
             <ActionIcon.Group>
               <Tooltip.Floating label="-5 minutes">
                 <ActionIcon
-                  aria-label={`Subtract 5 minutes from ${material.material_name}`}
-                  disabled={material.done_minutes <= 0}
+                  aria-label={`Subtract 5 minutes from ${material.materialName}`}
+                  disabled={material.doneMinutes <= 0}
                   miw="auto"
                   onClick={() => onUpdateDoneMinutes(material, -5)}
                   pl={6}
@@ -69,14 +73,14 @@ export default function MaterialCard({ material, onUpdateDoneMinutes }) {
               </Tooltip.Floating>
               <ActionIcon.GroupSection px={5} size="md" variant="outline">
                 <Text ff="monospace" size="sm">
-                  {formatMinutes(material.done_minutes)} of{" "}
-                  {formatMinutes(material.duration_minutes)}
+                  {formatMinutes(material.doneMinutes)} of{" "}
+                  {formatMinutes(material.durationMinutes)}
                 </Text>
               </ActionIcon.GroupSection>
               <Tooltip.Floating label="+5 minutes">
                 <ActionIcon
-                  aria-label={`Add 5 minutes to ${material.material_name}`}
-                  disabled={material.done_minutes >= material.duration_minutes}
+                  aria-label={`Add 5 minutes to ${material.materialName}`}
+                  disabled={material.doneMinutes >= material.durationMinutes}
                   miw="auto"
                   onClick={() => onUpdateDoneMinutes(material, 5)}
                   pl={2}
@@ -89,18 +93,26 @@ export default function MaterialCard({ material, onUpdateDoneMinutes }) {
               </Tooltip.Floating>
             </ActionIcon.Group>
             <ActionIcon
-              aria-label={`Listen to ${material.material_name}`}
+              aria-label={`Edit ${material.materialName}`}
+              onClick={() => onEdit(material)}
               radius="xl"
               variant="outline"
-              {...createLinkProperties(material.material_audio_link)}
+            >
+              <PencilSimpleIcon aria-hidden />
+            </ActionIcon>
+            <ActionIcon
+              aria-label={`Listen to ${material.materialName}`}
+              radius="xl"
+              variant="outline"
+              {...createLinkProperties(material.materialAudioLink)}
             >
               <HeadphonesIcon aria-hidden />
             </ActionIcon>
             <ActionIcon
-              aria-label={`Open ${material.material_name}`}
+              aria-label={`Open ${material.materialName}`}
               radius="xl"
               variant="outline"
-              {...createLinkProperties(material.material_link)}
+              {...createLinkProperties(material.materialLink)}
             >
               <LinkSimpleIcon aria-hidden />
             </ActionIcon>
