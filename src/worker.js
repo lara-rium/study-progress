@@ -1,7 +1,6 @@
 import { betterAuth } from "better-auth";
 
 export default {
-  // eslint-disable-next-line max-statements
   async fetch(request, environment) {
     const { pathname } = new URL(request.url);
 
@@ -17,26 +16,10 @@ export default {
       return new Response(null, { status: 401 });
     }
 
-    const userIdentifier = session.user.id;
-
-    if (pathname === "/api/materials" && request.method === "GET") {
-      return getMaterials(environment, userIdentifier);
-    }
-
-    if (pathname === "/api/materials" && request.method === "POST") {
-      return createMaterial(request, environment, userIdentifier);
-    }
-
-    if (pathname.startsWith("/api/materials/") && request.method === "PATCH") {
-      const identifier = Number(pathname.split("/").at(-1));
-
-      return updateMaterial(request, environment, {
-        identifier,
-        userIdentifier,
-      });
-    }
-
-    return new Response(null, { status: 404 });
+    return handleMaterialsRequest(request, environment, {
+      pathname,
+      userIdentifier: session.user.id,
+    });
   },
 };
 
@@ -83,6 +66,30 @@ async function getMaterials(environment, userIdentifier) {
     .all();
 
   return Response.json(results);
+}
+
+// Routes authenticated /api/materials requests so fetch stays under ESLint's max-statements limit.
+// Receives the request, Worker environment, and an object with pathname and userIdentifier (kept to 3 params for max-params).
+function handleMaterialsRequest(
+  request,
+  environment,
+  { pathname, userIdentifier },
+) {
+  if (pathname === "/api/materials" && request.method === "GET") {
+    return getMaterials(environment, userIdentifier);
+  }
+
+  if (pathname === "/api/materials" && request.method === "POST") {
+    return createMaterial(request, environment, userIdentifier);
+  }
+
+  if (pathname.startsWith("/api/materials/") && request.method === "PATCH") {
+    const identifier = Number(pathname.split("/").at(-1));
+
+    return updateMaterial(request, environment, { identifier, userIdentifier });
+  }
+
+  return new Response(null, { status: 404 });
 }
 
 async function updateMaterial(

@@ -1,6 +1,4 @@
-/* eslint-disable max-lines */
 import {
-  ActionIcon,
   AppShell,
   Button,
   Checkbox,
@@ -9,13 +7,11 @@ import {
   ComboboxPopover,
   Container,
   Group,
-  Paper,
   Progress,
   ScrollArea,
   Stack,
   Text,
   Title,
-  Tooltip,
 } from "@mantine/core";
 import { clamp, useDisclosure, useFetch } from "@mantine/hooks";
 import {
@@ -24,41 +20,35 @@ import {
   CalendarBlankIcon,
   ClockCountdownIcon,
   HeadphonesIcon,
-  LinkSimpleIcon,
-  MinusIcon,
   PlusIcon,
   SignOutIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
 
 import AddMaterialModal from "./add-material-modal.jsx";
 import authenticationClient from "./authentication-client.js";
+import formatMinutes from "./format-minutes.js";
+import MaterialCard from "./material-card.jsx";
+import useMaterialFilters from "./use-material-filters.js";
 
-// eslint-disable-next-line max-statements
 export default function App() {
   const [isModalOpened, { close, open }] = useDisclosure();
   const { data: materials, refetch } = useFetch("/api/materials");
-  const [onlyListenable, { toggle: toggleListenable }] = useDisclosure();
-  const [onlyRequired, { toggle: toggleRequired }] = useDisclosure();
-  const [onlyUnfinished, { toggle: toggleUnfinished }] = useDisclosure();
-  const [selectedCourses, setSelectedCourses] = useState([]);
-  const [selectedWeeks, setSelectedWeeks] = useState([]);
-
-  const courseCodes = [
-    ...new Set(materials?.map((material) => material.course_code)),
-  ];
-  const courseWeeks = [
-    ...new Set(materials?.map((material) => material.course_week)),
-  ].toSorted((firstWeek, secondWeek) => firstWeek - secondWeek);
-  const filteredMaterials = materials?.filter((material) =>
-    matchesFilters(material, {
-      onlyListenable,
-      onlyRequired,
-      onlyUnfinished,
-      selectedCourses,
-      selectedWeeks,
-    }),
-  );
+  // Filter state and derived lists live in useMaterialFilters so App stays under ESLint's max-statements limit.
+  const {
+    courseCodes,
+    courseWeeks,
+    filteredMaterials,
+    onlyListenable,
+    onlyRequired,
+    onlyUnfinished,
+    selectedCourses,
+    selectedWeeks,
+    setSelectedCourses,
+    setSelectedWeeks,
+    toggleListenable,
+    toggleRequired,
+    toggleUnfinished,
+  } = useMaterialFilters(materials);
   const { doneMinutes, progress, remainingMinutes, totalMinutes } =
     calculateProgress(filteredMaterials);
 
@@ -174,111 +164,11 @@ export default function App() {
                 </Stack>
                 <Stack>
                   {filteredMaterials?.map((material) => (
-                    <Progress.Root
-                      h="auto"
+                    <MaterialCard
                       key={material.identifier}
-                      p="1px 1px 3px"
-                    >
-                      <Progress.Section
-                        aria-hidden
-                        inset={0}
-                        pos="absolute"
-                        value={
-                          (material.done_minutes / material.duration_minutes) *
-                          100
-                        }
-                        withAria={false}
-                      />
-                      <Paper
-                        flex={1}
-                        p="md"
-                        pos="relative"
-                        radius="calc(var(--mantine-radius-default) - 1px)"
-                      >
-                        <Group>
-                          <Text c="dimmed" size="sm">
-                            {material.course_code} {material.course_week}.
-                            {material.material_index}
-                          </Text>
-                          <Group gap="xs">
-                            <Text>{material.material_name}</Text>
-                            {!material.is_optional && (
-                              <Tooltip.Floating label="Required">
-                                <AsteriskIcon
-                                  aria-label="Required"
-                                  color="var(--mantine-color-dimmed)"
-                                />
-                              </Tooltip.Floating>
-                            )}
-                          </Group>
-                          <Group gap="xs" ml="auto">
-                            <ActionIcon.Group>
-                              <Tooltip.Floating label="-5 minutes">
-                                <ActionIcon
-                                  aria-label={`Subtract 5 minutes from ${material.material_name}`}
-                                  disabled={material.done_minutes <= 0}
-                                  miw="auto"
-                                  onClick={() =>
-                                    updateDoneMinutes(material, -5)
-                                  }
-                                  pl={6}
-                                  pr={2}
-                                  variant="outline"
-                                  w="auto"
-                                >
-                                  <MinusIcon aria-hidden />
-                                </ActionIcon>
-                              </Tooltip.Floating>
-                              <ActionIcon.GroupSection
-                                px={5}
-                                size="md"
-                                variant="outline"
-                              >
-                                <Text ff="monospace" size="sm">
-                                  {formatMinutes(material.done_minutes)} of{" "}
-                                  {formatMinutes(material.duration_minutes)}
-                                </Text>
-                              </ActionIcon.GroupSection>
-                              <Tooltip.Floating label="+5 minutes">
-                                <ActionIcon
-                                  aria-label={`Add 5 minutes to ${material.material_name}`}
-                                  disabled={
-                                    material.done_minutes >=
-                                    material.duration_minutes
-                                  }
-                                  miw="auto"
-                                  onClick={() => updateDoneMinutes(material, 5)}
-                                  pl={2}
-                                  pr={6}
-                                  variant="outline"
-                                  w="auto"
-                                >
-                                  <PlusIcon aria-hidden />
-                                </ActionIcon>
-                              </Tooltip.Floating>
-                            </ActionIcon.Group>
-                            <ActionIcon
-                              aria-label={`Listen to ${material.material_name}`}
-                              radius="xl"
-                              variant="outline"
-                              {...createLinkProperties(
-                                material.material_audio_link,
-                              )}
-                            >
-                              <HeadphonesIcon aria-hidden />
-                            </ActionIcon>
-                            <ActionIcon
-                              aria-label={`Open ${material.material_name}`}
-                              radius="xl"
-                              variant="outline"
-                              {...createLinkProperties(material.material_link)}
-                            >
-                              <LinkSimpleIcon aria-hidden />
-                            </ActionIcon>
-                          </Group>
-                        </Group>
-                      </Paper>
-                    </Progress.Root>
+                      material={material}
+                      onUpdateDoneMinutes={updateDoneMinutes}
+                    />
                   ))}
                 </Stack>
                 <Button
@@ -336,54 +226,4 @@ function calculateProgress(materials) {
     remainingMinutes: totalMinutes - doneMinutes,
     totalMinutes,
   };
-}
-
-function createLinkProperties(link) {
-  return link
-    ? { component: "a", href: link, rel: "noreferrer", target: "_blank" }
-    : { disabled: true };
-}
-
-function formatMinutes(minutes) {
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-}
-
-// eslint-disable-next-line max-statements, sonarjs/cyclomatic-complexity
-function matchesFilters(
-  material,
-  {
-    onlyListenable,
-    onlyRequired,
-    onlyUnfinished,
-    selectedCourses,
-    selectedWeeks,
-  },
-) {
-  if (
-    selectedCourses.length > 0 &&
-    !selectedCourses.includes(material.course_code)
-  ) {
-    return false;
-  }
-
-  if (
-    selectedWeeks.length > 0 &&
-    !selectedWeeks.includes(String(material.course_week))
-  ) {
-    return false;
-  }
-
-  if (onlyRequired && material.is_optional) {
-    return false;
-  }
-
-  if (onlyListenable && !material.material_audio_link) {
-    return false;
-  }
-
-  if (onlyUnfinished && material.done_minutes >= material.duration_minutes) {
-    return false;
-  }
-
-  return true;
 }
