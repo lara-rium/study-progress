@@ -84,8 +84,8 @@ export default function App() {
             <Title>study progress</Title>
           </Center>
         </AppShell.Header>
-        <AppShell.Main>
-          <ScrollArea>
+        <AppShell.Main h="100dvh">
+          <ScrollArea h="100%">
             <Container py="xl">
               <Stack gap="xl">
                 <Stack gap="sm">
