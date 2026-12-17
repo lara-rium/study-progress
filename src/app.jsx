@@ -30,7 +30,7 @@ import {
 import { useState } from "react";
 
 import AddMaterialModal from "./add-material-modal.jsx";
-import theme, { createBorder } from "./theme.js";
+import theme from "./theme.js";
 
 // eslint-disable-next-line max-statements
 export default function App() {
@@ -153,92 +153,111 @@ export default function App() {
                 </Stack>
                 <Stack>
                   {filteredMaterials?.map((material) => (
-                    <Paper
+                    <Progress.Root
+                      h="auto"
                       key={material.identifier}
-                      p="md"
-                      style={createProgressBorder(material)}
+                      p="1px 1px 3px"
                     >
-                      <Group>
-                        <Text c="dimmed" size="sm">
-                          {material.course_code} {material.course_week}.
-                          {material.material_index}
-                        </Text>
-                        <Group gap="xs">
-                          <Text>{material.material_name}</Text>
-                          {!material.is_optional && (
-                            <Tooltip.Floating label="required">
-                              <AsteriskIcon
-                                aria-label="required"
-                                color="var(--mantine-color-dimmed)"
-                              />
-                            </Tooltip.Floating>
-                          )}
-                        </Group>
-                        <Group gap="xs" ml="auto">
-                          <ActionIcon.Group>
-                            <Tooltip.Floating label="-5 minutes">
-                              <ActionIcon
-                                aria-label={`subtract 5 minutes from ${material.material_name}`}
-                                disabled={material.done_minutes <= 0}
-                                miw="auto"
-                                onClick={() => updateDoneMinutes(material, -5)}
-                                pl={6}
-                                pr={2}
-                                variant="outline"
-                                w="auto"
-                              >
-                                <MinusIcon aria-hidden />
-                              </ActionIcon>
-                            </Tooltip.Floating>
-                            <ActionIcon.GroupSection
-                              px={5}
-                              size="md"
-                              variant="outline"
-                            >
-                              <Text ff="monospace" size="sm">
-                                {formatMinutes(material.done_minutes)} of{" "}
-                                {formatMinutes(material.duration_minutes)}
-                              </Text>
-                            </ActionIcon.GroupSection>
-                            <Tooltip.Floating label="+5 minutes">
-                              <ActionIcon
-                                aria-label={`add 5 minutes to ${material.material_name}`}
-                                disabled={
-                                  material.done_minutes >=
-                                  material.duration_minutes
-                                }
-                                miw="auto"
-                                onClick={() => updateDoneMinutes(material, 5)}
-                                pl={2}
-                                pr={6}
-                                variant="outline"
-                                w="auto"
-                              >
-                                <PlusIcon aria-hidden />
-                              </ActionIcon>
-                            </Tooltip.Floating>
-                          </ActionIcon.Group>
-                          <ActionIcon
-                            aria-label={`listen to ${material.material_name}`}
-                            radius="xl"
-                            variant="outline"
-                            {...createLinkProperties(
-                              material.material_audio_link,
+                      <Progress.Section
+                        aria-hidden
+                        inset={0}
+                        pos="absolute"
+                        value={
+                          (material.done_minutes / material.duration_minutes) *
+                          100
+                        }
+                        withAria={false}
+                      />
+                      <Paper
+                        flex={1}
+                        p="md"
+                        pos="relative"
+                        radius="calc(var(--mantine-radius-default) - 1px)"
+                      >
+                        <Group>
+                          <Text c="dimmed" size="sm">
+                            {material.course_code} {material.course_week}.
+                            {material.material_index}
+                          </Text>
+                          <Group gap="xs">
+                            <Text>{material.material_name}</Text>
+                            {!material.is_optional && (
+                              <Tooltip.Floating label="required">
+                                <AsteriskIcon
+                                  aria-label="required"
+                                  color="var(--mantine-color-dimmed)"
+                                />
+                              </Tooltip.Floating>
                             )}
-                          >
-                            <HeadphonesIcon aria-hidden />
-                          </ActionIcon>
-                          <ActionIcon
-                            aria-label={`open ${material.material_name}`}
-                            radius="xl"
-                            variant="outline"
-                            {...createLinkProperties(material.material_link)}
-                          >
-                            <LinkSimpleIcon aria-hidden />
-                          </ActionIcon>
+                          </Group>
+                          <Group gap="xs" ml="auto">
+                            <ActionIcon.Group>
+                              <Tooltip.Floating label="-5 minutes">
+                                <ActionIcon
+                                  aria-label={`subtract 5 minutes from ${material.material_name}`}
+                                  disabled={material.done_minutes <= 0}
+                                  miw="auto"
+                                  onClick={() =>
+                                    updateDoneMinutes(material, -5)
+                                  }
+                                  pl={6}
+                                  pr={2}
+                                  variant="outline"
+                                  w="auto"
+                                >
+                                  <MinusIcon aria-hidden />
+                                </ActionIcon>
+                              </Tooltip.Floating>
+                              <ActionIcon.GroupSection
+                                px={5}
+                                size="md"
+                                variant="outline"
+                              >
+                                <Text ff="monospace" size="sm">
+                                  {formatMinutes(material.done_minutes)} of{" "}
+                                  {formatMinutes(material.duration_minutes)}
+                                </Text>
+                              </ActionIcon.GroupSection>
+                              <Tooltip.Floating label="+5 minutes">
+                                <ActionIcon
+                                  aria-label={`add 5 minutes to ${material.material_name}`}
+                                  disabled={
+                                    material.done_minutes >=
+                                    material.duration_minutes
+                                  }
+                                  miw="auto"
+                                  onClick={() => updateDoneMinutes(material, 5)}
+                                  pl={2}
+                                  pr={6}
+                                  variant="outline"
+                                  w="auto"
+                                >
+                                  <PlusIcon aria-hidden />
+                                </ActionIcon>
+                              </Tooltip.Floating>
+                            </ActionIcon.Group>
+                            <ActionIcon
+                              aria-label={`listen to ${material.material_name}`}
+                              radius="xl"
+                              variant="outline"
+                              {...createLinkProperties(
+                                material.material_audio_link,
+                              )}
+                            >
+                              <HeadphonesIcon aria-hidden />
+                            </ActionIcon>
+                            <ActionIcon
+                              aria-label={`open ${material.material_name}`}
+                              radius="xl"
+                              variant="outline"
+                              {...createLinkProperties(material.material_link)}
+                            >
+                              <LinkSimpleIcon aria-hidden />
+                            </ActionIcon>
+                          </Group>
                         </Group>
-                      </Group>
-                    </Paper>
+                      </Paper>
+                    </Progress.Root>
                   ))}
                 </Stack>
                 <Button
@@ -302,15 +321,6 @@ function createLinkProperties(link) {
   return link
     ? { component: "a", href: link, rel: "noreferrer", target: "_blank" }
     : { disabled: true };
-}
-
-function createProgressBorder(material) {
-  const progress = (material.done_minutes / material.duration_minutes) * 100;
-
-  return {
-    ...createBorder("transparent"),
-    background: `linear-gradient(var(--mantine-color-body), var(--mantine-color-body)) padding-box, linear-gradient(to right, var(--mantine-primary-color-3) ${progress}%, var(--mantine-color-gray-3) ${progress}%) border-box`,
-  };
 }
 
 function formatMinutes(minutes) {
