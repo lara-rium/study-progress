@@ -1,5 +1,6 @@
 .agents
 .cloudflare
+.dev.vars
 .idea
 _variants
 dist

@@ -20,6 +20,7 @@
     "@mantine/form": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "@phosphor-icons/react": "^2.1.10",
+    "better-auth": "^1.7.30",
     "dayjs": "^1.11.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

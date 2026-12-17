@@ -1,30 +1,63 @@
+import { betterAuth } from "better-auth";
+
 export default {
-  fetch(request, environment) {
+  // eslint-disable-next-line max-statements
+  async fetch(request, environment) {
     const { pathname } = new URL(request.url);
 
+    if (pathname.startsWith("/api/auth/")) {
+      return createAuthentication(environment).handler(request);
+    }
+
+    const session = await createAuthentication(environment).api.getSession({
+      headers: request.headers,
+    });
+
+    if (!session) {
+      return new Response(null, { status: 401 });
+    }
+
+    const userIdentifier = session.user.id;
+
     if (pathname === "/api/materials" && request.method === "GET") {
-      return getMaterials(environment);
+      return getMaterials(environment, userIdentifier);
     }
 
     if (pathname === "/api/materials" && request.method === "POST") {
-      return createMaterial(request, environment);
+      return createMaterial(request, environment, userIdentifier);
     }
 
     if (pathname.startsWith("/api/materials/") && request.method === "PATCH") {
       const identifier = Number(pathname.split("/").at(-1));
 
-      return updateMaterial(request, environment, identifier);
+      return updateMaterial(request, environment, {
+        identifier,
+        userIdentifier,
+      });
     }
 
     return new Response(null, { status: 404 });
   },
 };
 
-async function createMaterial(request, environment) {
+function createAuthentication(environment) {
+  return betterAuth({
+    database: environment.DATABASE,
+    secret: environment.BETTER_AUTH_SECRET,
+    socialProviders: {
+      google: {
+        clientId: environment.GOOGLE_CLIENT_ID,
+        clientSecret: environment.GOOGLE_CLIENT_SECRET,
+      },
+    },
+  });
+}
+
+async function createMaterial(request, environment, userIdentifier) {
   const material = await request.json();
 
   await environment.DATABASE.prepare(
-    "insert into materials (course_code, course_week, done_minutes, duration_minutes, is_optional, material_audio_link, material_index, material_link, material_name) values (?, ?, 0, ?, ?, ?, ?, ?, ?)",
+    "insert into materials (course_code, course_week, done_minutes, duration_minutes, is_optional, material_audio_link, material_index, material_link, material_name, user_identifier) values (?, ?, 0, ?, ?, ?, ?, ?, ?, ?)",
   )
     .bind(
       material.courseCode,
@@ -35,27 +68,34 @@ async function createMaterial(request, environment) {
       material.materialIndex,
       material.materialLink || null,
       material.materialName,
+      userIdentifier,
     )
     .run();
 
   return new Response(null, { status: 201 });
 }
 
-async function getMaterials(environment) {
+async function getMaterials(environment, userIdentifier) {
   const { results } = await environment.DATABASE.prepare(
-    "select * from materials order by course_code collate nocase, course_week, material_index, material_name collate nocase",
-  ).all();
+    "select * from materials where user_identifier = ? order by course_code collate nocase, course_week, material_index, material_name collate nocase",
+  )
+    .bind(userIdentifier)
+    .all();
 
   return Response.json(results);
 }
 
-async function updateMaterial(request, environment, identifier) {
+async function updateMaterial(
+  request,
+  environment,
+  { identifier, userIdentifier },
+) {
   const { doneMinutes } = await request.json();
 
   await environment.DATABASE.prepare(
-    "update materials set done_minutes = ? where identifier = ?",
+    "update materials set done_minutes = ? where identifier = ? and user_identifier = ?",
   )
-    .bind(doneMinutes, identifier)
+    .bind(doneMinutes, identifier, userIdentifier)
     .run();
 
   return new Response(null, { status: 204 });

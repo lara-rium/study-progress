@@ -12,3 +12,5 @@
   rules (like `max-statements`, `max-lines`, or `complexity`) instead of fixing
   them if making them pass would split or reorganize code not added in that
   worktree and risk conflicts with other worktrees.
+- Use regular casing (standard sentence/title capitalization) for all
+  user-facing website text.

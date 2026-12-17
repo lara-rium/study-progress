@@ -3,14 +3,12 @@ import {
   ActionIcon,
   AppShell,
   Button,
-  Center,
   Checkbox,
   Chip,
   Combobox,
   ComboboxPopover,
   Container,
   Group,
-  MantineProvider,
   Paper,
   Progress,
   ScrollArea,
@@ -26,11 +24,12 @@ import {
   LinkSimpleIcon,
   MinusIcon,
   PlusIcon,
+  SignOutIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import AddMaterialModal from "./add-material-modal.jsx";
-import theme from "./theme.js";
+import authenticationClient from "./authentication-client.js";
 
 // eslint-disable-next-line max-statements
 export default function App() {
@@ -77,12 +76,24 @@ export default function App() {
   }
 
   return (
-    <MantineProvider forceColorScheme="light" theme={theme}>
+    <>
       <AppShell footer={{ height: 76 }} header={{ height: 76 }}>
         <AppShell.Header>
-          <Center h="100%">
-            <Title>study progress</Title>
-          </Center>
+          <Container h="100%">
+            <Group h="100%" justify="space-between">
+              <Title>study progress</Title>
+              <Button
+                leftSection={
+                  <SignOutIcon aria-hidden size="1.25em" weight="bold" />
+                }
+                onClick={() => authenticationClient.signOut()}
+                size="xs"
+                variant="outline"
+              >
+                Sign out
+              </Button>
+            </Group>
+          </Container>
         </AppShell.Header>
         <AppShell.Main h="100dvh">
           <ScrollArea h="100%">
@@ -294,7 +305,7 @@ export default function App() {
         isOpened={isModalOpened}
         onClose={close}
       />
-    </MantineProvider>
+    </>
   );
 }
 
