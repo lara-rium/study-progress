@@ -1,7 +1,7 @@
 - If working in a git worktree (`.git` is a file pointing to
-  `<main-repo>/.git/worktrees/<name>`), symlink `.cloudflare/state` to
-  `<main-repo>/.cloudflare/state` on your first turn so all worktrees share one
-  local database.
+  `<main-repo>/.git/worktrees/<name>`), symlink `.cloudflare/state` and
+  `.dev.vars` to `<main-repo>` on your first turn so all worktrees share one
+  local database and auth secrets.
 - At the end of each turn after editing files, run `npm run format` and
   `npm run lint`. If there are lint errors, fix them, mark lint-driven changes
   with a comment, or suppress the lint rule for that block when it makes sense
