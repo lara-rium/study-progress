@@ -1,6 +1,7 @@
 import {
   AppShell,
   Button,
+  Center,
   Checkbox,
   Chip,
   Combobox,
@@ -80,8 +81,17 @@ export default function App() {
     await refetch();
   }
 
+  if (!materials) {
+    return null;
+  }
+
+  const hasMaterials = materials.length > 0;
+
   return (
-    <AppShell footer={{ height: 76 }} header={{ height: 76 }}>
+    <AppShell
+      footer={hasMaterials ? { height: 76 } : null}
+      header={{ height: 76 }}
+    >
       <AppShell.Header>
         <Container h="100%">
           <Group h="100%" justify="space-between">
@@ -103,84 +113,92 @@ export default function App() {
         <ScrollArea h="100%">
           <Container py="xl">
             <Stack gap="xl">
-              <Stack gap="sm">
-                <Group>
-                  <ComboboxPopover
-                    data={courseCodes}
-                    multiple
-                    onChange={setSelectedCourses}
-                    value={selectedCourses}
-                  >
-                    <ComboboxPopover.Target>
-                      <Button
-                        flex={1}
-                        leftSection={<BooksIcon aria-hidden />}
-                        rightSection={<Combobox.Chevron color="currentColor" />}
-                        styles={{ label: { marginInlineEnd: "auto" } }}
-                        variant={
-                          selectedCourses.length > 0 ? "outline" : "default"
-                        }
+              {hasMaterials ? (
+                <>
+                  <Stack gap="sm">
+                    <Group>
+                      <ComboboxPopover
+                        data={courseCodes}
+                        multiple
+                        onChange={setSelectedCourses}
+                        value={selectedCourses}
                       >
-                        Courses
-                      </Button>
-                    </ComboboxPopover.Target>
-                  </ComboboxPopover>
-                  <Group>
-                    <Checkbox
-                      checked={onlyRequired}
-                      icon={AsteriskIcon}
-                      label="Required"
-                      onChange={toggleRequired}
-                      variant="outline"
-                    />
-                    <Checkbox
-                      checked={onlyListenable}
-                      icon={HeadphonesIcon}
-                      label="Listenable"
-                      onChange={toggleListenable}
-                      variant="outline"
-                    />
-                    <Checkbox
-                      checked={onlyUnfinished}
-                      icon={ClockCountdownIcon}
-                      label="Unfinished"
-                      onChange={toggleUnfinished}
-                      variant="outline"
-                    />
-                  </Group>
-                </Group>
-                <Group gap="xs">
-                  <Group gap={4}>
-                    <CalendarBlankIcon aria-hidden />
-                    <Text>Week</Text>
-                  </Group>
-                  <Chip.Group
-                    multiple
-                    onChange={setSelectedWeeks}
-                    value={selectedWeeks}
-                  >
-                    {courseWeeks.map((courseWeek) => (
-                      <Chip
-                        key={courseWeek}
-                        value={String(courseWeek)}
-                        variant="outline"
+                        <ComboboxPopover.Target>
+                          <Button
+                            flex={1}
+                            leftSection={<BooksIcon aria-hidden />}
+                            rightSection={
+                              <Combobox.Chevron color="currentColor" />
+                            }
+                            styles={{ label: { marginInlineEnd: "auto" } }}
+                            variant={
+                              selectedCourses.length > 0 ? "outline" : "default"
+                            }
+                          >
+                            Courses
+                          </Button>
+                        </ComboboxPopover.Target>
+                      </ComboboxPopover>
+                      <Group>
+                        <Checkbox
+                          checked={onlyRequired}
+                          icon={AsteriskIcon}
+                          label="Required"
+                          onChange={toggleRequired}
+                          variant="outline"
+                        />
+                        <Checkbox
+                          checked={onlyListenable}
+                          icon={HeadphonesIcon}
+                          label="Listenable"
+                          onChange={toggleListenable}
+                          variant="outline"
+                        />
+                        <Checkbox
+                          checked={onlyUnfinished}
+                          icon={ClockCountdownIcon}
+                          label="Unfinished"
+                          onChange={toggleUnfinished}
+                          variant="outline"
+                        />
+                      </Group>
+                    </Group>
+                    <Group gap="xs">
+                      <Group gap={4}>
+                        <CalendarBlankIcon aria-hidden />
+                        <Text>Week</Text>
+                      </Group>
+                      <Chip.Group
+                        multiple
+                        onChange={setSelectedWeeks}
+                        value={selectedWeeks}
                       >
-                        {courseWeek}
-                      </Chip>
+                        {courseWeeks.map((courseWeek) => (
+                          <Chip
+                            key={courseWeek}
+                            value={String(courseWeek)}
+                            variant="outline"
+                          >
+                            {courseWeek}
+                          </Chip>
+                        ))}
+                      </Chip.Group>
+                    </Group>
+                  </Stack>
+                  <Stack>
+                    {filteredMaterials.map((material) => (
+                      <MaterialCard
+                        key={material.identifier}
+                        material={material}
+                        onEdit={openMaterialModal}
+                        onUpdateDoneMinutes={updateDoneMinutes}
+                      />
                     ))}
-                  </Chip.Group>
-                </Group>
-              </Stack>
-              <Stack>
-                {filteredMaterials?.map((material) => (
-                  <MaterialCard
-                    key={material.identifier}
-                    material={material}
-                    onEdit={openMaterialModal}
-                    onUpdateDoneMinutes={updateDoneMinutes}
-                  />
-                ))}
-              </Stack>
+                  </Stack>
+                </>
+              ) : (
+                <Text>No materials yet. Add one below to get started.</Text>
+              )}
               <Button
                 leftSection={
                   <PlusIcon aria-hidden size="1.25em" weight="bold" />
@@ -195,20 +213,22 @@ export default function App() {
           </Container>
         </ScrollArea>
       </AppShell.Main>
-      <AppShell.Footer py="md">
-        <Container>
-          <Stack gap="xs">
-            <Progress aria-label="Study progress" value={progress} />
-            <Group justify="space-between">
-              <Text>
-                {formatMinutes(doneMinutes)} of {formatMinutes(totalMinutes)}{" "}
-                done
-              </Text>
-              <Text>{formatMinutes(remainingMinutes)} remaining</Text>
-            </Group>
-          </Stack>
-        </Container>
-      </AppShell.Footer>
+      {hasMaterials && (
+        <AppShell.Footer py="md">
+          <Container>
+            <Stack gap="xs">
+              <Progress aria-label="Study progress" value={progress} />
+              <Group justify="space-between">
+                <Text>
+                  {formatMinutes(doneMinutes)} of {formatMinutes(totalMinutes)}{" "}
+                  done
+                </Text>
+                <Text>{formatMinutes(remainingMinutes)} remaining</Text>
+              </Group>
+            </Stack>
+          </Container>
+        </AppShell.Footer>
+      )}
     </AppShell>
   );
 }
