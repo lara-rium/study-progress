@@ -124,7 +124,7 @@ export default function App() {
                       >
                         <ComboboxPopover.Target>
                           <Button
-                            flex={1}
+                            flex="1 1 200px"
                             leftSection={<BooksIcon aria-hidden />}
                             rightSection={
                               <Combobox.Chevron color="currentColor" />
