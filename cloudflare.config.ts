@@ -13,7 +13,7 @@ export default defineConfig({
       BETTER_AUTH_SECRET: bindings.secret(),
       BETTER_AUTH_URL: bindings.secret(),
       DATABASE: bindings.d1({
-        id: "940edc2b-791e-40ce-8d7e-908b57734e56",
+        id: "f95c6a8c-14a9-43ac-8703-dcafac4b2f61",
         name: "study-progress",
       }),
       GOOGLE_CLIENT_ID: bindings.secret(),
