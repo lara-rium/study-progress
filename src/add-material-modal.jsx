@@ -67,14 +67,14 @@ export default function AddMaterialModal({ courseCodes, material, onSaved }) {
   return (
     <form noValidate onSubmit={form.onSubmit(handleSubmit)}>
       <Stack>
-        <Autocomplete
-          data={courseCodes}
-          label="Course code"
-          leftSection={<BooksIcon aria-hidden />}
-          required
-          {...form.getInputProps("courseCode")}
-        />
         <Group align="flex-start" grow>
+          <Autocomplete
+            data={courseCodes}
+            label="Course code"
+            leftSection={<BooksIcon aria-hidden />}
+            required
+            {...form.getInputProps("courseCode")}
+          />
           <NumberInput
             allowDecimal={false}
             allowNegative={false}
