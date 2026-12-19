@@ -31,5 +31,6 @@ export default defineConfig(({ mode }) => ({
       issues: { enabled: true },
       traces: { enabled: true },
     },
+    placement: { mode: "smart" },
   },
 }));

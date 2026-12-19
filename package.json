@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "deploy": "vite build && cf deploy",
+    "deploy": "cf deploy --prebuilt",
     "dev": "vite",
     "format": "prettier --write .",
     "lint": "eslint .",
